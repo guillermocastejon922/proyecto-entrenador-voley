@@ -6,33 +6,73 @@ import { ejerciciosPrueba } from "../datos/ejerciciosPrueba";
 function BibliotecaEjercicios() {
     const [ejercicios, setEjercicios] = useState(ejerciciosPrueba);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [ejercicioEnEdicion, setEjercicioEnEdicion] = useState(null);
     const [mensaje, setMensaje] = useState("");
 
     function abrirFormulario() {
         setMensaje("");
+        setEjercicioEnEdicion(null);
         setMostrarFormulario(true);
     }
 
-    function guardarEjercicio(datos) {
-        setEjercicios((anteriores) => {
-            // ID temporal. Cuando conectemos la API, lo generará MySQL.
-            const nuevoId =
-                Math.max(0, ...anteriores.map((ejercicio) => ejercicio.id)) + 1;
-
-            const nuevoEjercicio = {
-                ...datos,
-                id: nuevoId,
-            };
-
-            return [...anteriores, nuevoEjercicio];
-        });
-
-        setMostrarFormulario(false);
-        setMensaje("Ejercicio añadido temporalmente a la biblioteca.");
+    function editarEjercicio(ejercicio) {
+        setMensaje("");
+        setEjercicioEnEdicion(ejercicio);
+        setMostrarFormulario(true);
     }
 
-    function cancelarFormulario() {
+    function cerrarFormulario() {
         setMostrarFormulario(false);
+        setEjercicioEnEdicion(null);
+    }
+
+    function guardarEjercicio(datos) {
+        if (ejercicioEnEdicion) {
+            const idEditado = ejercicioEnEdicion.id;
+
+            setEjercicios((anteriores) =>
+                anteriores.map((ejercicio) =>
+                    ejercicio.id === idEditado
+                        ? { ...ejercicio, ...datos }
+                        : ejercicio
+                )
+            );
+
+            setMensaje("Ejercicio actualizado temporalmente.");
+        } else {
+            setEjercicios((anteriores) => {
+                // ID temporal. Cuando conectemos la API, lo generará MySQL.
+                const nuevoId =
+                    Math.max(0, ...anteriores.map((ejercicio) => ejercicio.id)) + 1;
+
+                return [...anteriores, { ...datos, id: nuevoId }];
+            });
+
+            setMensaje("Ejercicio añadido temporalmente a la biblioteca.");
+        }
+
+        cerrarFormulario();
+    }
+
+    function eliminarEjercicio(ejercicio) {
+        const confirmado = window.confirm(
+            `¿Quieres eliminar el ejercicio "${ejercicio.titulo}"?`
+        );
+
+        if (!confirmado) {
+            return;
+        }
+
+        setEjercicios((anteriores) =>
+            anteriores.filter((elemento) => elemento.id !== ejercicio.id)
+        );
+
+        // Si estábamos editando ese ejercicio, cerramos su formulario.
+        if (ejercicioEnEdicion?.id === ejercicio.id) {
+            cerrarFormulario();
+        }
+
+        setMensaje("Ejercicio eliminado de la lista temporal.");
     }
 
     return (
@@ -69,8 +109,10 @@ function BibliotecaEjercicios() {
 
             {mostrarFormulario && (
                 <FormularioEjercicio
+                    key={ejercicioEnEdicion?.id ?? "nuevo"}
+                    ejercicioInicial={ejercicioEnEdicion}
                     onGuardar={guardarEjercicio}
-                    onCancelar={cancelarFormulario}
+                    onCancelar={cerrarFormulario}
                 />
             )}
 
@@ -78,9 +120,20 @@ function BibliotecaEjercicios() {
                 Total de ejercicios: {ejercicios.length}
             </p>
 
+            {ejercicios.length === 0 && (
+                <p className="text-center text-secondary border rounded p-4">
+                    Todavía no tienes ejercicios. Pulsa «Nuevo ejercicio» para crear el primero.
+                </p>
+            )}
+
             <div className="d-flex flex-column gap-3">
                 {ejercicios.map((ejercicio) => (
-                    <TarjetaEjercicio key={ejercicio.id} ejercicio={ejercicio} />
+                    <TarjetaEjercicio
+                        key={ejercicio.id}
+                        ejercicio={ejercicio}
+                        onEditar={editarEjercicio}
+                        onEliminar={eliminarEjercicio}
+                    />
                 ))}
             </div>
         </main>

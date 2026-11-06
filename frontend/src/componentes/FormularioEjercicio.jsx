@@ -10,15 +10,19 @@ const objetivosDisponibles = [
     { codigo: "PREPARACION_FISICA", nombre: "Preparación física" },
 ];
 
-function FormularioEjercicio({ onGuardar, onCancelar }) {
+function FormularioEjercicio({
+    ejercicioInicial,
+    onGuardar,
+    onCancelar,
+}) {
     const [formulario, setFormulario] = useState({
-        titulo: "",
-        descripcion: "",
-        tipo: "ANALITICO",
-        objetivos: [],
-        duracionMinutos: "",
-        jugadoresMinimos: "",
-        material: "",
+        titulo: ejercicioInicial?.titulo ?? "",
+        descripcion: ejercicioInicial?.descripcion ?? "",
+        tipo: ejercicioInicial?.tipo ?? "ANALITICO",
+        objetivos: ejercicioInicial?.objetivos ?? [],
+        duracionMinutos: ejercicioInicial?.duracionMinutos ?? "",
+        jugadoresMinimos: ejercicioInicial?.jugadoresMinimos ?? "",
+        material: ejercicioInicial?.material ?? "",
     });
 
     const [error, setError] = useState("");
@@ -84,7 +88,7 @@ function FormularioEjercicio({ onGuardar, onCancelar }) {
         <section className="card shadow-sm mb-4" aria-labelledby="titulo-formulario">
             <div className="card-body">
                 <h2 id="titulo-formulario" className="h4 mb-3">
-                    Nuevo ejercicio
+                    {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
                 </h2>
 
                 <form onSubmit={guardar}>
@@ -216,7 +220,7 @@ function FormularioEjercicio({ onGuardar, onCancelar }) {
 
                     <div className="d-flex gap-2">
                         <button type="submit" className="btn btn-primary">
-                            Guardar ejercicio
+                            {ejercicioInicial ? "Guardar cambios" : "Guardar ejercicio"}
                         </button>
 
                         <button

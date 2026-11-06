@@ -14,7 +14,7 @@ const etiquetasObjetivos = {
     PREPARACION_FISICA: "Preparación física",
 };
 
-function TarjetaEjercicio({ ejercicio }) {
+function TarjetaEjercicio({ ejercicio, onEditar, onEliminar }) {
     return (
         <details className="ejercicio-desplegable border rounded bg-white shadow-sm">
             <summary className="p-3">
@@ -54,6 +54,24 @@ function TarjetaEjercicio({ ejercicio }) {
                     <strong>Material:</strong>{" "}
                     {ejercicio.material || "Sin material indicado"}
                 </p>
+
+                <div className="d-flex flex-wrap gap-2 mt-3">
+                    <button
+                        type="button"
+                        className="btn btn-outline-primary"
+                        onClick={() => onEditar(ejercicio)}
+                    >
+                        Editar ejercicio
+                    </button>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-danger"
+                        onClick={() => onEliminar(ejercicio)}
+                    >
+                        Eliminar ejercicio
+                    </button>
+                </div>
 
                 {/* Aquí incorporaremos la pizarra cuando acordemos
             el formato del dibujo con Guille e Iván. */}

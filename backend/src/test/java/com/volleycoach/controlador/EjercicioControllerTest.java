@@ -152,4 +152,73 @@ public class EjercicioControllerTest {
                 .andExpect(jsonPath("$.errores['material[0].cantidad']")
                         .exists());
     }
+
+
+    // PRUEBA 5: Comprobar que se rechaza un tipo de dato incorrecto.
+    @Test
+    public void duracionConTexto() throws Exception {
+
+        // La duración debería ser un número, no "doce".
+        String json = """
+            {
+                "titulo": "Recepcion en parejas",
+                "descripcion": "Ejercicio de recepcion",
+                "tipo": "ANALITICO",
+                "objetivos": ["RECEPCION"],
+                "duracionMinutos": "doce",
+                "jugadoresMinimos": 2,
+                "material": []
+            }
+            """;
+
+        // Simulamos la petición HTTP.
+        mockMvc.perform(post("/api/ejercicios/prueba")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+
+                // Spring debe devolver HTTP 400.
+                .andExpect(status().isBadRequest())
+
+                // Comprobamos nuestro código de error.
+                .andExpect(jsonPath("$.codigo")
+                        .value("DATOS_INVALIDOS"))
+
+                // Debe informar de que el JSON no se puede procesar.
+                .andExpect(jsonPath("$.errores.json")
+                        .exists());
+    }
+
+    // PRUEBA 6: Comprobar que se rechaza un JSON mal escrito.
+    @Test
+    public void jsonMalFormado() throws Exception {
+
+        // Falta una coma entre titulo y descripcion.
+        String json = """
+            {
+                "titulo": "Recepcion"
+                "descripcion": "Ejercicio de voleibol",
+                "tipo": "ANALITICO",
+                "objetivos": ["RECEPCION"],
+                "duracionMinutos": 12,
+                "jugadoresMinimos": 2,
+                "material": []
+            }
+            """;
+
+        // Enviamos la petición al controlador.
+        mockMvc.perform(post("/api/ejercicios/prueba")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+
+                // Spring debe rechazarla.
+                .andExpect(status().isBadRequest())
+
+                // Comprobamos el formato de error acordado.
+                .andExpect(jsonPath("$.codigo")
+                        .value("DATOS_INVALIDOS"))
+
+                .andExpect(jsonPath("$.errores.json")
+                        .exists());
+    }
+
 }

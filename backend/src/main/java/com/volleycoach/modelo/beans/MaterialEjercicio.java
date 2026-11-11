@@ -1,21 +1,33 @@
+
 package com.volleycoach.modelo.beans;
 
+// Importamos las anotaciones para validar los datos.
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
 public class MaterialEjercicio {
-    // Nombre del material, por ejemplo "cono" o "balón".
+
+    // El nombre es obligatorio y no puede estar vacío.
+    // Más adelante comprobaremos que pertenece al catálogo oficial.
+    @NotBlank(message = "Debes seleccionar un material válido")
     private String nombre;
 
-    // Número de unidades de este material que necesita el ejercicio completo.
+    // La cantidad debe ser mayor que cero.
+    // Representa las unidades necesarias para el ejercicio completo.
+    @Min(value = 1, message = "La cantidad debe ser mayor que cero")
     private int cantidad;
 
-    // Permite crear el objeto vacío al recibir los datos del JSON.
+    // Constructor vacío necesario para recibir el JSON.
     public MaterialEjercicio() {
     }
 
-    // Permite crear un material desde Java indicando sus dos datos.
+    // Constructor para crear materiales desde Java.
     public MaterialEjercicio(String nombre, int cantidad) {
         this.nombre = nombre;
         this.cantidad = cantidad;
     }
+
+    // Métodos getter y setter.
 
     public String getNombre() {
         return nombre;

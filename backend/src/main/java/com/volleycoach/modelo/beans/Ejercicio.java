@@ -1,32 +1,69 @@
+
 package com.volleycoach.modelo.beans;
 
 import java.util.ArrayList;
 
+// Importamos las anotaciones de validación.
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
 public class Ejercicio {
 
-    // MySQL asignará el ID al guardar el ejercicio.
-    // Al crear uno nuevo, todavía puede ser null.
+    // MySQL asignará el ID cuando guardemos el ejercicio.
     private Integer id;
 
+    // El título es obligatorio y no puede estar vacío.
+    @NotBlank(message = "El título del ejercicio es obligatorio")
     private String titulo;
+
+    // La descripción también es obligatoria.
+    @NotBlank(message = "La descripción del ejercicio es obligatoria")
     private String descripcion;
 
-    // En el JSON llegará como "ANALITICO", "SINTETICO" o "GLOBAL".
+    // Solo admitimos los tres tipos acordados.
+    @NotBlank(message = "El tipo de ejercicio es obligatorio")
+    @Pattern(
+        regexp = "ANALITICO|SINTETICO|GLOBAL",
+        message = "El tipo debe ser ANALITICO, SINTETICO o GLOBAL"
+    )
     private String tipo;
 
-    // Un ejercicio puede trabajar varios objetivos, por ejemplo recepción y saque.
-    private ArrayList<String> objetivos = new ArrayList<>();
+    // El ejercicio debe tener al menos un objetivo.
+    // Cada objetivo debe pertenecer al catálogo oficial.
+    @NotEmpty(message = "Debes seleccionar al menos un objetivo")
+    private ArrayList<
+        @NotBlank(message = "El objetivo no puede estar vacío")
+        @Pattern(
+            regexp = "RECEPCION|SAQUE|DEFENSA|COLOCACION|ATAQUE|BLOQUEO|PREPARACION_FISICA",
+            message = "El objetivo no pertenece al catálogo oficial"
+        )
+        String
+    > objetivos = new ArrayList<>();
 
+    // Duración mínima: 1 minuto.
+    @Min(value = 1, message = "La duración debe ser mayor que cero")
     private int duracionMinutos;
+
+    // Debe participar al menos un jugador.
+    @Min(value = 1, message = "Debe haber al menos un jugador")
     private int jugadoresMinimos;
 
-    // null significa que el entrenador no ha fijado un máximo.
+    // El máximo es opcional.
+    // null significa que no existe un límite definido.
+    @Min(value = 1, message = "El máximo debe ser mayor que cero")
     private Integer jugadoresMaximos;
 
-    // Cada elemento guarda un nombre y una cantidad, por ejemplo 3 conos.
+    // La lista puede estar vacía, pero no ser null.
+    // @Valid comprueba las validaciones de cada MaterialEjercicio.
+    @NotNull(message = "La lista de materiales no puede ser nula")
+    @Valid
     private ArrayList<MaterialEjercicio> material = new ArrayList<>();
 
-    // Spring podrá crear el objeto y rellenarlo con los datos del JSON.
+    // Constructor vacío para recibir objetos desde JSON.
     public Ejercicio() {
     }
 

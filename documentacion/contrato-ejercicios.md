@@ -1,14 +1,22 @@
-# VolleyCoach · Crear un ejercicio
+# VolleyCoach · Contrato de creación de ejercicios
 
-Este documento define los datos que React enviará a Spring cuando un entrenador pulse «Guardar ejercicio» y la respuesta que recibirá si se guarda correctamente.
+**Versión revisada: 11/11/2026**
 
-## 1. Petición que envía React
+Este documento define los datos que React enviará a Spring Boot cuando un entrenador cree un ejercicio, las reglas de validación y las respuestas del backend.
+
+Su objetivo es mantener un contrato común entre Guille (Spring Boot), Iván (MySQL y DAO) y Josele (React).
+
+## 1. Crear un ejercicio
 
 | Propiedad | Valor |
 |---|---|
 | Método HTTP | `POST` |
 | Ruta | `/api/ejercicios` |
-| Tipo de contenido | `application/json` |
+| Content-Type | `application/json` |
+| Respuesta correcta | `201 Created` |
+| Respuesta de validación incorrecta | `400 Bad Request` |
+
+### Ejemplo de petición
 
 ```json
 {
@@ -20,19 +28,25 @@ Este documento define los datos que React enviará a Spring cuando un entrenador
   "jugadoresMinimos": 2,
   "jugadoresMaximos": 8,
   "material": [
-    { "nombre": "cono", "cantidad": 3 },
-    { "nombre": "balón", "cantidad": 4 }
+    {
+      "nombre": "cono",
+      "cantidad": 3
+    },
+    {
+      "nombre": "balón",
+      "cantidad": 4
+    }
   ]
 }
 ```
 
-El ejercicio admite entre 2 y 8 jugadores, ambos incluidos. Las cantidades de material corresponden al ejercicio completo. En este ejemplo se necesitan 3 conos y 4 balones en total.
+Las cantidades corresponden al ejercicio completo, no a cada jugador.
 
-Spring obtiene la identidad del entrenador a partir de su sesión. MySQL genera el identificador del ejercicio al guardarlo. Por eso React no incluye `entrenadorId` ni `id` en la petición.
+El entrenador no envía `id` ni `entrenadorId`. El backend obtiene su identidad de la sesión autenticada y MySQL genera el identificador.
 
-## 2. Respuesta cuando se guarda correctamente
+## 2. Respuesta correcta
 
-Spring devuelve el estado **HTTP 201 Created** y el ejercicio guardado. En este ejemplo, MySQL le ha asignado el identificador `7`.
+Si se guarda correctamente, Spring devuelve `HTTP 201 Created` junto con el ejercicio creado.
 
 ```json
 {
@@ -45,34 +59,127 @@ Spring devuelve el estado **HTTP 201 Created** y el ejercicio guardado. En este 
   "jugadoresMinimos": 2,
   "jugadoresMaximos": 8,
   "material": [
-    { "nombre": "cono", "cantidad": 3 },
-    { "nombre": "balón", "cantidad": 4 }
+    {
+      "nombre": "cono",
+      "cantidad": 3
+    },
+    {
+      "nombre": "balón",
+      "cantidad": 4
+    }
   ]
 }
 ```
 
-## 3. Reglas de los campos
+## 3. Reglas de validación
 
 | Campo | Regla |
 |---|---|
-| `titulo` | Texto obligatorio. Debe contener al menos un carácter después de quitar los espacios de los extremos. Máximo propuesto de 120 caracteres. |
-| `descripcion` | Texto obligatorio. Debe explicar cómo se realiza el ejercicio. Máximo propuesto de 5.000 caracteres. |
-| `tipo` | Un único valor entre `ANALITICO`, `SINTETICO` y `GLOBAL`. |
-| `objetivos` | Array con al menos un objetivo y sin valores repetidos. Se admiten `RECEPCION`, `SAQUE`, `DEFENSA`, `COLOCACION`, `ATAQUE`, `BLOQUEO` y `PREPARACION_FISICA`. |
-| `duracionMinutos` | Número entero mayor que 0. |
-| `jugadoresMinimos` | Número entero mayor o igual que 1. |
-| `jugadoresMaximos` | Campo opcional. Si se indica, debe ser un entero mayor o igual que `jugadoresMinimos`. Si se omite o vale `null`, el ejercicio no tiene un máximo definido. |
-| `material` | Array de objetos. Cada objeto representa un material y contiene `nombre` y `cantidad`. Si el ejercicio no necesita material, se envía `[]`. |
-| `material[].nombre` | Nombre del material, por ejemplo `"cono"` o `"balón"`. Debe contener al menos un carácter después de quitar los espacios de los extremos. |
-| `material[].cantidad` | Número entero mayor que 0. Indica cuántas unidades de ese material se necesitan en total. |
+| `titulo` | Obligatorio, no vacío tras quitar espacios exteriores. |
+| `descripcion` | Obligatoria, no vacía tras quitar espacios exteriores. |
+| `tipo` | Obligatorio. `ANALITICO`, `SINTETICO` o `GLOBAL`. |
+| `objetivos` | Array obligatorio con al menos un objetivo, sin repetidos. |
+| `duracionMinutos` | Entero mayor que 0. |
+| `jugadoresMinimos` | Entero mayor o igual que 1. |
+| `jugadoresMaximos` | Opcional. Si existe, debe ser mayor o igual que `jugadoresMinimos`. |
+| `material` | Array de materiales, que puede estar vacío. |
+| `material[].nombre` | Nombre perteneciente al catálogo oficial. |
+| `material[].cantidad` | Entero mayor que 0. |
 
-El mínimo y el máximo pueden coincidir. Por ejemplo, un ejercicio de 6 contra 6 que necesita exactamente 12 jugadores tendrá `jugadoresMinimos` y `jugadoresMaximos` con valor `12`.
+Los límites propuestos anteriormente para título (120 caracteres) y descripción (5.000 caracteres) quedan pendientes de confirmación antes de aplicarlos como restricciones definitivas.
 
-## 4. Respuesta cuando los datos son incorrectos
+### Objetivos permitidos
 
-Spring devuelve **HTTP 400 Bad Request** si algún campo incumple las reglas. El objeto `errores` indica qué campos debe corregir el entrenador.
+Los objetivos tendrán un catálogo fijo para esta primera versión:
 
-Por ejemplo, si se envían `duracionMinutos` con valor `0`, `jugadoresMinimos` con valor `6` y `jugadoresMaximos` con valor `4`, la respuesta será:
+- `RECEPCION`
+- `SAQUE`
+- `DEFENSA`
+- `COLOCACION`
+- `ATAQUE`
+- `BLOQUEO`
+- `PREPARACION_FISICA`
+
+React mostrará los nombres legibles, pero enviará los códigos establecidos.
+
+Un mismo ejercicio puede trabajar varios objetivos, pero ninguno podrá repetirse.
+
+### Número de jugadores
+
+`jugadoresMinimos` es obligatorio.
+
+`jugadoresMaximos` es opcional:
+
+- Si no se indica o se envía `null`, no habrá un máximo definido.
+- Si se indica, debe ser mayor o igual que el mínimo.
+- Ambos valores pueden coincidir.
+
+Ejemplo: un ejercicio que necesita exactamente 12 jugadores tendrá mínimo 12 y máximo 12.
+
+## 4. Catálogo de materiales
+
+**Decisión funcional confirmada:** los entrenadores no escribirán libremente los nombres de los materiales.
+
+React mostrará un selector que utilizará un catálogo común de nombres normalizados.
+
+Cada material seleccionado tendrá una cantidad entera positiva.
+
+Por ejemplo:
+
+```json
+{
+  "material": [
+    {
+      "nombre": "cono",
+      "cantidad": 3
+    },
+    {
+      "nombre": "balón",
+      "cantidad": 4
+    }
+  ]
+}
+```
+
+### Reglas
+
+1. El usuario seleccionará materiales de la lista disponible.
+2. No podrá introducir un nombre arbitrario.
+3. El backend comprobará que cada nombre pertenece al catálogo autorizado.
+4. No se permitirá repetir el mismo material dentro de un ejercicio.
+5. Si no necesita material, se enviará `"material": []`.
+6. Las cantidades serán enteros positivos.
+7. Los filtros de la biblioteca reutilizarán el mismo catálogo.
+
+Esto evitará registrar diferentes variantes para un único concepto, como «bola», «pelota» y «balón».
+
+**Pendiente de cerrar:** la lista completa y exacta de nombres autorizados. Los nombres del ejemplo ilustran el formato, pero todavía no constituyen el catálogo definitivo.
+
+Se mantiene provisionalmente el formato `nombre` + `cantidad` ya acordado con React. Cualquier cambio a identificadores numéricos deberá coordinarse con Iván y Josele.
+
+## 5. Tipos de ejercicios
+
+Cada ejercicio individual tendrá un tipo:
+
+- `ANALITICO`
+- `SINTETICO`
+- `GLOBAL`
+
+En la creación de un ejercicio, el entrenador seleccionará el tipo correspondiente.
+
+**Regla importante para el futuro módulo de sesiones:**
+
+No será obligatorio que una sesión incluya ejercicios de los tres tipos.
+
+Si una sesión no contiene alguno, React podrá mostrar un aviso informativo, pero el entrenador podrá guardarla igualmente.
+
+Este aviso no debe convertirse en una restricción del backend que impida guardar la sesión.
+
+## 6. Errores de validación
+
+Cuando los datos no sean válidos, Spring devolverá `HTTP 400 Bad Request`.
+
+Ejemplo:
 
 ```json
 {
@@ -84,3 +191,44 @@ Por ejemplo, si se envían `duracionMinutos` con valor `0`, `jugadoresMinimos` c
   }
 }
 ```
+
+El objeto `errores` permitirá que React muestre un mensaje junto al campo correspondiente.
+
+También deberán detectarse objetivos desconocidos, objetivos repetidos, materiales no autorizados, materiales duplicados y cantidades incorrectas.
+
+Otras respuestas del contrato general:
+
+| Estado HTTP | Significado |
+|---|---|
+| `400` | Datos inválidos |
+| `401` | Entrenador no autenticado |
+| `403` | Operación no permitida |
+| `404` | Ejercicio inexistente o no accesible |
+| `409` | Conflicto |
+| `500` | Error interno controlado |
+
+No se devolverán contraseñas, datos internos de conexión ni trazas de errores.
+
+## 7. Responsabilidades
+
+**Josele — React**
+
+Implementará el formulario, los selectores de objetivos y materiales, los mensajes de validación y las peticiones HTTP.
+
+**Guille — Spring Boot**
+
+Validará los datos recibidos, comprobará la identidad del entrenador, aplicará las reglas de negocio y devolverá respuestas HTTP coherentes.
+
+**Iván — MySQL y DAO**
+
+Implementará la persistencia de ejercicios, objetivos y materiales siguiendo el contrato acordado, mediante JDBC y DAO.
+
+Los tres utilizarán los mismos nombres de campos y estructuras JSON.
+
+## 8. Estado de implementación
+
+Este documento define el comportamiento esperado, pero no implica que todos los endpoints y validaciones estén ya implementados.
+
+Actualmente se ha preparado el modelo de ejercicios y se han realizado pruebas iniciales de intercambio JSON con Spring Boot.
+
+Queda pendiente completar las validaciones, conectar el servicio

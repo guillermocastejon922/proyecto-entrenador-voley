@@ -1,6 +1,8 @@
 # VolleyCoach: traspaso a Codex local (Acceso a Datos)
 Fecha: 12/11/2026. Lee este archivo una vez y después solo los archivos necesarios. No releas los PDF para cada tarea. Este texto orienta el trabajo; el código y los acuerdos posteriores prevalecen.
 
+**Actualización local del 12/11/2026:** ya existe una primera implementación de las clases AD y pruebas en `ivan`. Consulta el estado al final y `documentacion/persistencia-jdbc.md`; las secciones históricas siguientes describen el estado previo.
+
 ## Objetivo y límites
 Implementa persistencia MySQL con JDBC, PreparedStatement y DAO dentro del backend existente. No uses JPA/Hibernate ni crees otro Spring Boot. Explica los cambios en español, con Java clásico y sin lambdas innecesarias. El usuario trabaja en el esquema SQL; coordina nombres con él y conserva sus cambios locales.
 Guille: servicios/controladores, seguridad, hash BCrypt y HTTP. Josele: React. Acceso a Datos: SQL, conexión, DAO, transacciones y pruebas; más adelante archivos/PDF. Entrega: 25/11/2026.
@@ -89,3 +91,13 @@ No reabrir decisiones deportivas: solo entrenadores tienen cuenta; biblioteca pe
 - Guías de contexto del 11/11 y IVAN.pdf del 12/11: fuentes históricas; no requieren adjuntarse si estos archivos bastan.
 - E/R y relacional: https://www.figma.com/board/kljJXXvpaMVTxje9hcNGfC
 Al terminar cada bloque, actualiza este archivo con hechos, archivos y pruebas; distingue implementado, probado y pendiente. Esta revisión solo añadió SQL y documentación, no implementó Java.
+
+## Primera implementación local AD — 12/11/2026
+
+Por petición del usuario se han creado las clases en los paquetes previstos del backend: `modelo.beans.Entrenador`; en `modelo.dao`, `ConexionBD`, `EntrenadorDAO/Impl`, `EjercicioDAO/Impl`, `AccesoDatosException` y `EmailDuplicadoException`. Se mantienen las firmas propuestas como base de trabajo pendiente de revisión con Guille; no se presentan como acuerdo del equipo.
+
+Implementado: JDBC con parámetros, cierre de recursos, configuración externa, IDs tras commit, transacciones de fila/relaciones, rollback conservando causas, actualización con bloqueo y aislamiento por propietario. El bean de entrenador es interno y el hash lo aporta el servicio. Se conserva el SQL existente y no se modifica el frontend ni los servicios de Guille.
+
+Dependencia de integración: tras `git fetch origin`, `main` sigue sin backend Java y `origin/guille` permanece en `d4a2b81`. No se han fusionado ramas ni duplicado beans/proyecto. Falta incorporar el backend por el flujo del equipo y añadir mysql-connector-j runtime al POM real. Mientras tanto `backend/validar-ad.ps1` permite compilar contra una exportación temporal del backend de Guille con el driver, sin cambiar ramas.
+
+Pruebas: 20 tests originales correctos antes de añadir AD; con AD, 27 correctos y 7 MySQL omitidos, sin fallos, usando Java 21.0.13/Maven 3.10.0 en una copia temporal. No se han ejecutado pruebas MySQL: faltan configuración de acceso y confirmación de esquema test. No se ha modificado ninguna base de datos ni se declara terminado el flujo HTTP/React. Detalles, comandos y pendientes en `documentacion/persistencia-jdbc.md`.

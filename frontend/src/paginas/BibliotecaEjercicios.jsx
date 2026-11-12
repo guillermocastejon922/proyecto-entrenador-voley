@@ -9,9 +9,11 @@ import { confirmarEliminacion, avisarExito } from "../servicios/alertas";
 const filtrosVacios = {
     texto: "",
     tipo: "",
-    objetivo: "",
+    objetivos: [],
+    modoObjetivos: "cualquiera",
     jugadores: "",
     material: "",
+    duracionMaxima: "",
 };
 
 function normalizar(texto) {
@@ -23,6 +25,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [ejercicioEnEdicion, setEjercicioEnEdicion] = useState(null);
     const [filtros, setFiltros] = useState(filtrosVacios);
+    const [orden, setOrden] = useState("original");
     const siguienteId = useRef(4);
     const zonaFormulario = useRef(null);
 
@@ -61,6 +64,31 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
         cerrarFormulario();
     }
 
+    function duplicarEjercicio(ejercicio) {
+        const copia = {
+            ...ejercicio,
+            id: siguienteId.current++,
+            titulo: `${ejercicio.titulo} (copia)`,
+
+            // Copiamos también las listas y los objetos interiores.
+            objetivos: [...ejercicio.objetivos],
+            material: ejercicio.material.map((material) => ({
+                ...material,
+            })),
+        };
+
+        // Colocamos la copia justo después del original.
+        setEjercicios((anteriores) =>
+            anteriores.flatMap((elemento) =>
+                elemento.id === ejercicio.id
+                    ? [elemento, copia]
+                    : [elemento]
+            )
+        );
+
+        void avisarExito("Copia creada en la biblioteca de prueba.");
+    }
+
     async function eliminarEjercicio(ejercicio) {
         const confirmado = await confirmarEliminacion(ejercicio.titulo);
 
@@ -82,9 +110,23 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
         setFiltros((anteriores) => ({ ...anteriores, [name]: value }));
     }
 
+    function cambiarObjetivoFiltro(codigo) {
+        setFiltros((anteriores) => ({
+            ...anteriores,
+            objetivos: anteriores.objetivos.includes(codigo)
+                ? anteriores.objetivos.filter((objetivo) => objetivo !== codigo)
+                : [...anteriores.objetivos, codigo],
+        }));
+    }
+
     const jugadores = Number(filtros.jugadores);
     const jugadoresValidos = filtros.jugadores === "" ||
         (Number.isInteger(jugadores) && jugadores > 0);
+
+    const duracionMaxima = Number(filtros.duracionMaxima);
+
+    const duracionValida = filtros.duracionMaxima === "" ||
+        (Number.isInteger(duracionMaxima) && duracionMaxima > 0);
 
     const visibles = ejercicios.filter((ejercicio) => {
         const textoCoincide = normalizar(
@@ -94,20 +136,66 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
         const jugadoresCoinciden = filtros.jugadores === "" || (
             jugadoresValidos &&
             jugadores >= ejercicio.jugadoresMinimos &&
-            (ejercicio.jugadoresMaximos == null ||
-                jugadores <= ejercicio.jugadoresMaximos)
+            (
+                ejercicio.jugadoresMaximos == null ||
+                jugadores <= ejercicio.jugadoresMaximos
+            )
         );
 
-        return textoCoincide &&
+        // Sin objetivos seleccionados, no filtramos por objetivos.
+        const objetivosCoinciden = filtros.objetivos.length === 0 ||
+            (
+                filtros.modoObjetivos === "todos"
+                    ? filtros.objetivos.every(
+                        (objetivo) => ejercicio.objetivos.includes(objetivo)
+                    )
+                    : filtros.objetivos.some(
+                        (objetivo) => ejercicio.objetivos.includes(objetivo)
+                    )
+            );
+
+        const duracionCoincide = filtros.duracionMaxima === "" ||
+            (
+                duracionValida &&
+                ejercicio.duracionMinutos <= duracionMaxima
+            );
+
+        return textoCoincide && duracionCoincide &&
             (!filtros.tipo || ejercicio.tipo === filtros.tipo) &&
-            (!filtros.objetivo || ejercicio.objetivos.includes(filtros.objetivo)) &&
+            objetivosCoinciden &&
             jugadoresCoinciden &&
-            (!filtros.material || ejercicio.material.some(
-                (material) => material.nombre === filtros.material
-            ));
+            (
+                !filtros.material ||
+                ejercicio.material.some(
+                    (material) => material.nombre === filtros.material
+                )
+            );
     });
 
-    const hayFiltros = Object.values(filtros).some((valor) => valor !== "");
+    // Ordenamos una copia para no cambiar el orden de la biblioteca original.
+    const ejerciciosOrdenados = [...visibles];
+
+    if (orden === "titulo") {
+        ejerciciosOrdenados.sort((a, b) =>
+            a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" })
+        );
+    } else if (orden === "duracion-asc") {
+        ejerciciosOrdenados.sort((a, b) =>
+            a.duracionMinutos - b.duracionMinutos
+        );
+    } else if (orden === "duracion-desc") {
+        ejerciciosOrdenados.sort((a, b) =>
+            b.duracionMinutos - a.duracionMinutos
+        );
+    }
+
+    const hayFiltros =
+        filtros.texto !== "" ||
+        filtros.tipo !== "" ||
+        filtros.objetivos.length > 0 ||
+        filtros.jugadores !== "" ||
+        filtros.material !== "" ||
+        filtros.duracionMaxima !== "";
 
     return (
         <div className="biblioteca" data-tema={tema}>
@@ -179,10 +267,9 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                         />
                     </div>
 
-                    <div className="bv-grid-formulario">
+                    <div className="bv-grid-formulario bv-grid-filtros">
                         {[
                             ["tipo", "Tipo", tipos, "Todos los tipos"],
-                            ["objetivo", "Objetivo", objetivos, "Todos los objetivos"],
                             ["material", "Material utilizado", materiales, "Cualquier material"],
                         ].map(([campo, titulo, catalogo, opcion]) => (
                             <div className="bv-campo" key={campo}>
@@ -224,14 +311,104 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                                 </p>
                             )}
                         </div>
+                        <div className="bv-campo">
+                            <label htmlFor="filtro-duracion">Duración máxima (minutos)</label>
+                            <input
+                                id="filtro-duracion"
+                                name="duracionMaxima"
+                                type="number"
+                                min="1"
+                                step="1"
+                                inputMode="numeric"
+                                placeholder="Sin límite"
+                                value={filtros.duracionMaxima}
+                                onChange={cambiarFiltro}
+                                aria-invalid={!duracionValida}
+                                aria-describedby={
+                                    !duracionValida ? "filtro-duracion-error" : undefined
+                                }
+                            />
+
+                            {!duracionValida && (
+                                <p className="bv-error" id="filtro-duracion-error">
+                                    Introduce minutos enteros mayores que cero.
+                                </p>
+                            )}
+                        </div>
                     </div>
+                    <fieldset className="bv-grupo bv-filtro-objetivos">
+                        <legend>Objetivos del ejercicio</legend>
+
+                        <div className="bv-opciones">
+                            {objetivos.map((objetivo) => (
+                                <label className="bv-opcion" key={objetivo.codigo}>
+                                    <input
+                                        type="checkbox"
+                                        checked={filtros.objetivos.includes(objetivo.codigo)}
+                                        onChange={() => cambiarObjetivoFiltro(objetivo.codigo)}
+                                    />
+                                    {objetivo.nombre}
+                                </label>
+                            ))}
+                        </div>
+
+                        {filtros.objetivos.length > 0 && (
+                            <div className="bv-modo-objetivos">
+                                <span id="etiqueta-modo-objetivos">Mostrar ejercicios que trabajen:</span>
+
+                                <div
+                                    className="bv-opciones"
+                                    role="group"
+                                    aria-labelledby="etiqueta-modo-objetivos"
+                                >
+                                    <label className="bv-opcion">
+                                        <input
+                                            type="radio"
+                                            name="modoObjetivos"
+                                            value="cualquiera"
+                                            checked={filtros.modoObjetivos === "cualquiera"}
+                                            onChange={cambiarFiltro}
+                                        />
+                                        Cualquiera de los seleccionados
+                                    </label>
+
+                                    <label className="bv-opcion">
+                                        <input
+                                            type="radio"
+                                            name="modoObjetivos"
+                                            value="todos"
+                                            checked={filtros.modoObjetivos === "todos"}
+                                            onChange={cambiarFiltro}
+                                        />
+                                        Todos los seleccionados
+                                    </label>
+                                </div>
+                            </div>
+                        )}
+                    </fieldset>
                 </section>
 
                 <div className="bv-resultados">
-                    <h2>Tus ejercicios</h2>
-                    <span className="bv-secundario" role="status">
-                        {visibles.length} de {ejercicios.length} ejercicios
-                    </span>
+                    <div>
+                        <h2>Tus ejercicios</h2>
+                        <span className="bv-secundario" role="status">
+                            {visibles.length} de {ejercicios.length} ejercicios
+                        </span>
+                    </div>
+
+                    <div className="bv-campo bv-orden">
+                        <label htmlFor="orden-ejercicios">Ordenar por</label>
+                        <select
+                            id="orden-ejercicios"
+                            value={orden}
+                            onChange={(evento) => setOrden(evento.target.value)}
+                        >
+                            <option value="original">Orden original</option>
+                            <option value="titulo">Nombre: A–Z</option>
+                            <option value="duracion-asc">Menor duración primero</option>
+                            <option value="duracion-desc">Mayor duración primero</option>
+                        </select>
+                    </div>
                 </div>
 
                 {visibles.length === 0 ? (
@@ -241,19 +418,39 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                                 ? "Tu biblioteca empieza aquí"
                                 : "No hay ejercicios con estos filtros"}
                         </h3>
+
                         <p className="bv-secundario">
                             {ejercicios.length === 0
-                                ? "Crea tu primer ejercicio con el botón superior."
-                                : "Prueba otra búsqueda o limpia los filtros."}
+                                ? "Crea tu primer ejercicio para preparar tus entrenamientos."
+                                : "Prueba otra búsqueda o limpia los filtros para ver tu biblioteca."}
                         </p>
+
+                        {ejercicios.length === 0 ? (
+                            <button
+                                type="button"
+                                className="bv-boton"
+                                onClick={() => abrirFormulario()}
+                            >
+                                + Crear mi primer ejercicio
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="bv-boton secundario"
+                                onClick={() => setFiltros({ ...filtrosVacios })}
+                            >
+                                Limpiar filtros
+                            </button>
+                        )}
                     </section>
                 ) : (
                     <div className="bv-listado">
-                        {visibles.map((ejercicio) => (
+                        {ejerciciosOrdenados.map((ejercicio) => (
                             <TarjetaEjercicio
                                 key={ejercicio.id}
                                 ejercicio={ejercicio}
                                 onEditar={abrirFormulario}
+                                onDuplicar={duplicarEjercicio}
                                 onEliminar={eliminarEjercicio}
                             />
                         ))}

@@ -514,3 +514,42 @@
 .biblioteca[data-tema="claro"] .bv-formulario {
     border-top-width: 4px;
 }
+
+.bv-grid-filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bv-filtro-objetivos {
+    margin: 8px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--bv-borde);
+}
+
+.bv-modo-objetivos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+    color: var(--bv-secundario);
+    font-size: 0.9rem;
+}
+
+.bv-modo-objetivos .bv-opcion {
+    color: var(--bv-texto);
+}
+
+@media (max-width: 900px) {
+    .bv-grid-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .bv-grid-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .bv-modo-objetivos .bv-opcion {
+        width: 100%;
+    }
+}

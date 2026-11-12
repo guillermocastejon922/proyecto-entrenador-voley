@@ -59,6 +59,13 @@ export default function TarjetaEjercicio({ ejercicio, onEditar, onEliminar }) {
                     </button>
                     <button
                         type="button"
+                        className="bv-boton secundario"
+                        onClick={() => onDuplicar(ejercicio)}
+                    >
+                        Duplicar
+                    </button>
+                    <button
+                        type="button"
                         className="bv-boton peligro"
                         onClick={() => onEliminar(ejercicio)}
                     >

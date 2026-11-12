@@ -1,0 +1,133 @@
+package com.volleycoach.modelo.procesos;
+
+import com.volleycoach.modelo.beans.Ejercicio;
+import com.volleycoach.modelo.beans.MaterialEjercicio;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class EjercicioServiceTest {
+
+    // Creamos el servicio que queremos probar.
+    private EjercicioService servicio = new EjercicioService();
+
+    // Método auxiliar para crear un ejercicio correcto.
+    // Así no repetimos los mismos datos en cada prueba.
+    private Ejercicio crearEjercicioValido() {
+
+        Ejercicio ejercicio = new Ejercicio();
+
+        ejercicio.setTitulo("Recepción en parejas");
+        ejercicio.setDescripcion("Ejercicio de recepción");
+        ejercicio.setTipo("ANALITICO");
+        ejercicio.setDuracionMinutos(12);
+        ejercicio.setJugadoresMinimos(2);
+        ejercicio.setJugadoresMaximos(8);
+
+        ArrayList<String> objetivos = new ArrayList<>();
+        objetivos.add("RECEPCION");
+        objetivos.add("SAQUE");
+
+        ejercicio.setObjetivos(objetivos);
+
+        ArrayList<MaterialEjercicio> materiales = new ArrayList<>();
+        materiales.add(new MaterialEjercicio("cono", 3));
+        materiales.add(new MaterialEjercicio("balón", 4));
+
+        ejercicio.setMaterial(materiales);
+
+        return ejercicio;
+    }
+
+    // PRUEBA 1: Un ejercicio correcto no debe tener errores.
+    @Test
+    public void ejercicioValido() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertTrue(errores.isEmpty());
+    }
+
+    // PRUEBA 2: El máximo no puede ser inferior al mínimo.
+    @Test
+    public void jugadoresMaximosIncorrectos() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.setJugadoresMinimos(8);
+        ejercicio.setJugadoresMaximos(4);
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertTrue(errores.containsKey("jugadoresMaximos"));
+    }
+
+    // PRUEBA 3: No se permiten objetivos repetidos.
+    @Test
+    public void objetivosRepetidos() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.getObjetivos().add("RECEPCION");
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertTrue(errores.containsKey("objetivos[2]"));
+    }
+
+    // PRUEBA 4: No se permiten materiales repetidos.
+    @Test
+    public void materialesRepetidos() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.getMaterial().add(
+                new MaterialEjercicio("cono", 5)
+        );
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertTrue(errores.containsKey("material[2].nombre"));
+    }
+
+    // PRUEBA 5: No diferenciamos mayúsculas ni espacios
+    // al comprobar materiales duplicados.
+    @Test
+    public void materialesRepetidosConMayusculas() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.getMaterial().add(
+                new MaterialEjercicio(" CONO ", 2)
+        );
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertTrue(errores.containsKey("material[2].nombre"));
+    }
+
+    // PRUEBA 6: El máximo de jugadores es opcional.
+    @Test
+    public void jugadoresSinMaximo() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.setJugadoresMaximos(null);
+
+        Map<String, String> errores =
+                servicio.validarReglas(ejercicio);
+
+        assertFalse(errores.containsKey("jugadoresMaximos"));
+    }
+}

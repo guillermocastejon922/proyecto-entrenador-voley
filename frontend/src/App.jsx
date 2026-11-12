@@ -1,17 +1,7 @@
-import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
+import Acceso from "./paginas/Acceso";
 
 function App() {
-  return (
-    <>
-      <header className="bg-dark text-white py-3">
-        <div className="container">
-          <span className="fs-4 fw-bold">VolleyCoach</span>
-        </div>
-      </header>
-
-      <BibliotecaEjercicios />
-    </>
-  );
+  return <Acceso />;
 }
 
 export default App;

@@ -218,7 +218,7 @@ export default function FormularioEjercicio({
                         {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
                     </h2>
                 </div>
-                <button type="button" className="bv-boton secundario" onClick={onCancelar}>
+                <button type="button" className="bv-boton secundario" onClick={intentarCancelar}>
                     Cancelar
                 </button>
             </header>

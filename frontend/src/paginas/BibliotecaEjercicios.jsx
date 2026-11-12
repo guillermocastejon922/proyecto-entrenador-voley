@@ -28,6 +28,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
     const [orden, setOrden] = useState("original");
     const siguienteId = useRef(4);
     const zonaFormulario = useRef(null);
+    const listadoEjercicios = useRef(null);
 
     function abrirFormulario(ejercicio = null) {
         setEjercicioEnEdicion(ejercicio);
@@ -196,6 +197,16 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
         filtros.jugadores !== "" ||
         filtros.material !== "" ||
         filtros.duracionMaxima !== "";
+
+    function cambiarDespliegueTodos(abiertos) {
+        const tarjetas = listadoEjercicios.current?.querySelectorAll(
+            "details.bv-ejercicio"
+        );
+
+        tarjetas?.forEach((tarjeta) => {
+            tarjeta.open = abiertos;
+        });
+    }
 
     return (
         <div className="biblioteca" data-tema={tema}>
@@ -411,6 +422,31 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                     </div>
                 </div>
 
+                {visibles.length > 0 && (
+                    <div
+                        className="bv-acciones"
+                        role="group"
+                        aria-label="Desplegar o plegar los ejercicios visibles"
+                        style={{ marginBottom: "16px" }}
+                    >
+                        <button
+                            type="button"
+                            className="bv-boton secundario"
+                            onClick={() => cambiarDespliegueTodos(true)}
+                        >
+                            Desplegar todos
+                        </button>
+
+                        <button
+                            type="button"
+                            className="bv-boton secundario"
+                            onClick={() => cambiarDespliegueTodos(false)}
+                        >
+                            Plegar todos
+                        </button>
+                    </div>
+                )}
+
                 {visibles.length === 0 ? (
                     <section className="bv-panel bv-vacio">
                         <h3>
@@ -444,7 +480,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                         )}
                     </section>
                 ) : (
-                    <div className="bv-listado">
+                    <div className="bv-listado" ref={listadoEjercicios}>
                         {ejerciciosOrdenados.map((ejercicio) => (
                             <TarjetaEjercicio
                                 key={ejercicio.id}

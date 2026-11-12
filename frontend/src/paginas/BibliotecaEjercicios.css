@@ -516,7 +516,7 @@
 }
 
 .bv-grid-filtros {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .bv-filtro-objetivos {
@@ -551,5 +551,17 @@
 
     .bv-modo-objetivos .bv-opcion {
         width: 100%;
+    }
+}
+
+.bv-orden {
+    min-width: 220px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+    .bv-orden {
+        width: 100%;
+        min-width: 0;
     }
 }

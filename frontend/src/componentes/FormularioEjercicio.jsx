@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { confirmarDescarte } from "../servicios/alertas";
 import { tipos, objetivos, materiales } from "../datos/catalogos";
 
 function enteroPositivo(valor) {
@@ -27,6 +28,33 @@ export default function FormularioEjercicio({
     }));
 
     const [errores, setErrores] = useState({});
+    // Conservamos una fotografía del formulario al abrirlo.
+    const valoresIniciales = useRef(JSON.stringify(formulario));
+    const confirmandoCancelacion = useRef(false);
+
+    async function intentarCancelar() {
+        if (confirmandoCancelacion.current) return;
+
+        const hayCambios =
+            JSON.stringify(formulario) !== valoresIniciales.current;
+
+        if (!hayCambios) {
+            onCancelar();
+            return;
+        }
+
+        confirmandoCancelacion.current = true;
+
+        try {
+            const descartar = await confirmarDescarte();
+
+            if (descartar) {
+                onCancelar();
+            }
+        } finally {
+            confirmandoCancelacion.current = false;
+        }
+    }
 
     function cambiarCampo(evento) {
         const { name, value } = evento.target;

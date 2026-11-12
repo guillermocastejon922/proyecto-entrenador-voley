@@ -88,3 +88,19 @@ export function avisarExito(texto) {
         },
     });
 }
+
+export async function confirmarDescarte() {
+    const resultado = await Swal.fire({
+        ...configurarAlerta(),
+        icon: "warning",
+        titleText: "¿Descartar los cambios?",
+        text: "Los cambios de este formulario no se han guardado.",
+        showCancelButton: true,
+        confirmButtonText: "Descartar cambios",
+        cancelButtonText: "Seguir editando",
+        reverseButtons: true,
+        focusCancel: true,
+    });
+
+    return resultado.isConfirmed;
+}

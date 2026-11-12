@@ -5,27 +5,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-// Importamos los métodos necesarios para simular
-// peticiones HTTP y comprobar sus respuestas.
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// Cargamos nuestra aplicación Spring Boot para las pruebas.
+// Cargamos el contexto completo de Spring Boot.
 @SpringBootTest
 
-// Permite simular peticiones HTTP sin arrancar Tomcat.
+// Permite simular peticiones HTTP.
 @AutoConfigureMockMvc
+
+// Simulamos un entrenador autenticado durante las pruebas.
+@WithMockUser(username = "entrenador@prueba.com")
 public class EjercicioControllerTest {
 
-    // Spring nos proporciona automáticamente MockMvc.
+    // Spring nos proporciona el objeto MockMvc.
     @Autowired
     private MockMvc mockMvc;
 
-    // PRUEBA 1: El controlador acepta un ejercicio correcto.
+    // PRUEBA 1: Enviar un ejercicio completamente válido.
     @Test
-    public void ejercicioCorrecto() throws Exception {
+    public void ejercicioValido() throws Exception {
 
         String json = """
             {
@@ -35,28 +38,39 @@ public class EjercicioControllerTest {
                 "objetivos": ["RECEPCION"],
                 "duracionMinutos": 12,
                 "jugadoresMinimos": 2,
-                "jugadoresMaximos": 8,
-                "material": []
+                "jugadoresMaximos": 10,
+                "material": [
+                    {
+                        "nombre": "cono",
+                        "cantidad": 3
+                    }
+                ]
             }
             """;
 
-        // Enviamos el JSON al endpoint temporal.
         mockMvc.perform(post("/api/ejercicios/prueba")
+
+                // Simulamos un token CSRF válido.
+                .with(csrf())
+
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
-                // Comprobamos que devuelve HTTP 200.
+                // El ejercicio debe aceptarse.
                 .andExpect(status().isOk())
-
-                // Comprobamos que devuelve el título esperado.
                 .andExpect(jsonPath("$.titulo")
-                        .value("Recepcion en parejas"));
+                        .value("Recepcion en parejas"))
+                .andExpect(jsonPath("$.duracionMinutos")
+                        .value(12))
+                .andExpect(jsonPath("$.material[0].cantidad")
+                        .value(3));
     }
 
-    // PRUEBA 2: Detectar título vacío y duración incorrecta.
+    // PRUEBA 2: Comprobar las validaciones básicas.
     @Test
-    public void ejercicioConCamposIncorrectos() throws Exception {
+    public void ejercicioConDatosInvalidos() throws Exception {
 
+        // El título está vacío y la duración es cero.
         String json = """
             {
                 "titulo": "",
@@ -70,95 +84,107 @@ public class EjercicioControllerTest {
             """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
-                // El ejercicio debe ser rechazado.
+                // Comprobamos que se rechaza la petición.
                 .andExpect(status().isBadRequest())
-
-                // Comprobamos el formato de error acordado.
                 .andExpect(jsonPath("$.codigo")
                         .value("DATOS_INVALIDOS"))
 
-                // Deben aparecer los dos campos incorrectos.
-                .andExpect(jsonPath("$.errores.titulo").exists())
-                .andExpect(jsonPath("$.errores.duracionMinutos").exists());
+                // Comprobamos los campos incorrectos.
+                .andExpect(jsonPath("$.errores.titulo")
+                        .exists())
+                .andExpect(jsonPath("$.errores.duracionMinutos")
+                        .exists());
     }
 
     // PRUEBA 3: Comprobar las reglas de negocio.
     @Test
-    public void ejercicioConReglasIncorrectas() throws Exception {
+    public void ejercicioConReglasInvalidas() throws Exception {
 
+        // Máximo inferior al mínimo, objetivos repetidos
+        // y materiales duplicados.
         String json = """
             {
-                "titulo": "Recepcion",
-                "descripcion": "Ejercicio de voleibol",
+                "titulo": "Recepcion en parejas",
+                "descripcion": "Ejercicio de recepcion",
                 "tipo": "ANALITICO",
                 "objetivos": ["RECEPCION", "RECEPCION"],
                 "duracionMinutos": 12,
-                "jugadoresMinimos": 8,
-                "jugadoresMaximos": 4,
+                "jugadoresMinimos": 6,
+                "jugadoresMaximos": 2,
                 "material": [
-                    {"nombre": "cono", "cantidad": 3},
-                    {"nombre": "cono", "cantidad": 5}
+                    {
+                        "nombre": "cono",
+                        "cantidad": 3
+                    },
+                    {
+                        "nombre": "cono",
+                        "cantidad": 2
+                    }
                 ]
             }
             """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo")
+                        .value("DATOS_INVALIDOS"))
 
-                // Comprobamos el error del máximo de jugadores.
+                // Comprobamos los tres errores de negocio.
                 .andExpect(jsonPath("$.errores.jugadoresMaximos")
                         .exists())
-
-                // Comprobamos el objetivo repetido.
                 .andExpect(jsonPath("$.errores['objetivos[1]']")
                         .exists())
-
-                // Comprobamos el material repetido.
                 .andExpect(jsonPath("$.errores['material[1].nombre']")
                         .exists());
     }
 
-    // PRUEBA 4: Comprobar validaciones de materiales.
+    // PRUEBA 4: Comprobar una cantidad de material inválida.
     @Test
-    public void materialConCantidadIncorrecta() throws Exception {
+    public void materialConCantidadInvalida() throws Exception {
 
+        // La cantidad de conos no puede ser cero.
         String json = """
             {
-                "titulo": "Recepcion",
-                "descripcion": "Ejercicio de voleibol",
+                "titulo": "Recepcion en parejas",
+                "descripcion": "Ejercicio de recepcion",
                 "tipo": "ANALITICO",
                 "objetivos": ["RECEPCION"],
                 "duracionMinutos": 12,
                 "jugadoresMinimos": 2,
                 "material": [
-                    {"nombre": "cono", "cantidad": 0}
+                    {
+                        "nombre": "cono",
+                        "cantidad": 0
+                    }
                 ]
             }
             """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
                 .andExpect(status().isBadRequest())
-
-                // @Valid debe detectar el error del material.
+                .andExpect(jsonPath("$.codigo")
+                        .value("DATOS_INVALIDOS"))
                 .andExpect(jsonPath("$.errores['material[0].cantidad']")
                         .exists());
     }
 
-
-    // PRUEBA 5: Comprobar que se rechaza un tipo de dato incorrecto.
+    // PRUEBA 5: Comprobar un tipo de dato incorrecto.
     @Test
     public void duracionConTexto() throws Exception {
 
-        // La duración debería ser un número, no "doce".
+        // La duración debe ser un número, no un texto.
         String json = """
             {
                 "titulo": "Recepcion en parejas",
@@ -171,24 +197,19 @@ public class EjercicioControllerTest {
             }
             """;
 
-        // Simulamos la petición HTTP.
         mockMvc.perform(post("/api/ejercicios/prueba")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
-                // Spring debe devolver HTTP 400.
                 .andExpect(status().isBadRequest())
-
-                // Comprobamos nuestro código de error.
                 .andExpect(jsonPath("$.codigo")
                         .value("DATOS_INVALIDOS"))
-
-                // Debe informar de que el JSON no se puede procesar.
                 .andExpect(jsonPath("$.errores.json")
                         .exists());
     }
 
-    // PRUEBA 6: Comprobar que se rechaza un JSON mal escrito.
+    // PRUEBA 6: Comprobar un JSON mal formado.
     @Test
     public void jsonMalFormado() throws Exception {
 
@@ -205,20 +226,15 @@ public class EjercicioControllerTest {
             }
             """;
 
-        // Enviamos la petición al controlador.
         mockMvc.perform(post("/api/ejercicios/prueba")
+                .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
 
-                // Spring debe rechazarla.
                 .andExpect(status().isBadRequest())
-
-                // Comprobamos el formato de error acordado.
                 .andExpect(jsonPath("$.codigo")
                         .value("DATOS_INVALIDOS"))
-
                 .andExpect(jsonPath("$.errores.json")
                         .exists());
     }
-
 }

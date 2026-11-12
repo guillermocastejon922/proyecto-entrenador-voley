@@ -277,7 +277,7 @@ export default function Acceso({
             <header className="acceso-cabecera">
                 <div className="acceso-marca">
                     <Icono tipo="balon" width="32" height="32" />
-                    <span>ENTRENA VOLEY</span>
+                    <span>VolleyCoach</span>
                 </div>
 
                 <button

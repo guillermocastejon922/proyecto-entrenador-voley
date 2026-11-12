@@ -1,3 +1,4 @@
+// Datos de demostración. No proceden de la API.
 export const ejerciciosPrueba = [
     {
         id: 1,
@@ -8,7 +9,11 @@ export const ejerciciosPrueba = [
         objetivos: ["RECEPCION"],
         duracionMinutos: 10,
         jugadoresMinimos: 2,
-        material: "Balones y conos",
+        jugadoresMaximos: null,
+        material: [
+            { nombre: "balon", cantidad: 1 },
+            { nombre: "cono", cantidad: 2 },
+        ],
     },
     {
         id: 2,
@@ -19,7 +24,11 @@ export const ejerciciosPrueba = [
         objetivos: ["COLOCACION"],
         duracionMinutos: 15,
         jugadoresMinimos: 4,
-        material: "Balones y red",
+        jugadoresMaximos: 8,
+        material: [
+            { nombre: "balon", cantidad: 3 },
+            { nombre: "red", cantidad: 1 },
+        ],
     },
     {
         id: 3,
@@ -30,6 +39,10 @@ export const ejerciciosPrueba = [
         objetivos: ["RECEPCION", "COLOCACION", "ATAQUE"],
         duracionMinutos: 20,
         jugadoresMinimos: 12,
-        material: "Balones y red",
+        jugadoresMaximos: 12,
+        material: [
+            { nombre: "balon", cantidad: 1 },
+            { nombre: "red", cantidad: 1 },
+        ],
     },
 ];

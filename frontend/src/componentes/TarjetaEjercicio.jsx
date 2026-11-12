@@ -1,83 +1,71 @@
-const etiquetasTipos = {
-    ANALITICO: "Analítico",
-    SINTETICO: "Sintético",
-    GLOBAL: "Global",
-};
+import { tipos, objetivos, materiales, etiqueta } from "../datos/catalogos";
 
-const etiquetasObjetivos = {
-    RECEPCION: "Recepción",
-    SAQUE: "Saque",
-    DEFENSA: "Defensa",
-    COLOCACION: "Colocación",
-    ATAQUE: "Ataque",
-    BLOQUEO: "Bloqueo",
-    PREPARACION_FISICA: "Preparación física",
-};
+export default function TarjetaEjercicio({ ejercicio, onEditar, onEliminar }) {
+    const jugadores = ejercicio.jugadoresMaximos == null
+        ? `${ejercicio.jugadoresMinimos}+ jugadores`
+        : ejercicio.jugadoresMinimos === ejercicio.jugadoresMaximos
+            ? `${ejercicio.jugadoresMinimos} jugadores`
+            : `${ejercicio.jugadoresMinimos}–${ejercicio.jugadoresMaximos} jugadores`;
 
-function TarjetaEjercicio({ ejercicio, onEditar, onEliminar }) {
     return (
-        <details className="ejercicio-desplegable border rounded bg-white shadow-sm">
-            <summary className="p-3">
-                <div className="ejercicio-resumen">
-                    <h2 className="h5 mb-0">{ejercicio.titulo}</h2>
+        <details className="bv-ejercicio">
+            <summary>
+                <span className="bv-tarjeta-superior">
+                    <span className="bv-tipo">{etiqueta(tipos, ejercicio.tipo)}</span>
+                    <span className="bv-desplegar" aria-hidden="true">+</span>
+                </span>
 
-                    <div className="d-flex flex-wrap align-items-center gap-2">
-                        <span className="badge text-bg-primary">
-                            {etiquetasTipos[ejercicio.tipo] ?? ejercicio.tipo}
-                        </span>
+                <span className="bv-titulo-ejercicio">{ejercicio.titulo}</span>
 
-                        <span className="text-secondary">
-                            {ejercicio.duracionMinutos} min
-                        </span>
-                    </div>
-                </div>
-            </summary>
+                <span className="bv-metadatos">
+                    <span>{ejercicio.duracionMinutos} min</span>
+                    <span>{jugadores}</span>
+                </span>
 
-            <div className="p-3 border-top">
-                <h3 className="h6">Descripción</h3>
-                <p className="ejercicio-descripcion">{ejercicio.descripcion}</p>
-
-                <h3 className="h6">Objetivos</h3>
-                <div className="d-flex flex-wrap gap-2 mb-3">
-                    {ejercicio.objetivos.map((objetivo) => (
-                        <span key={objetivo} className="badge text-bg-secondary">
-                            {etiquetasObjetivos[objetivo] ?? objetivo}
+                <span className="bv-etiquetas">
+                    {ejercicio.objetivos.map((codigo) => (
+                        <span className="bv-etiqueta" key={codigo}>
+                            {etiqueta(objetivos, codigo)}
                         </span>
                     ))}
-                </div>
+                </span>
+            </summary>
 
-                <p className="mb-2">
-                    <strong>Jugadores mínimos:</strong> {ejercicio.jugadoresMinimos}
-                </p>
+            <div className="bv-detalle">
+                <h3>Cómo se realiza</h3>
+                <p className="bv-descripcion">{ejercicio.descripcion}</p>
 
-                <p className="mb-0">
-                    <strong>Material:</strong>{" "}
-                    {ejercicio.material || "Sin material indicado"}
-                </p>
+                <h3>Material necesario</h3>
+                {ejercicio.material.length === 0 ? (
+                    <p className="bv-secundario">No requiere material.</p>
+                ) : (
+                    <ul className="bv-lista-material">
+                        {ejercicio.material.map((material) => (
+                            <li key={material.nombre}>
+                                <span>{etiqueta(materiales, material.nombre)}</span>
+                                <strong>× {material.cantidad}</strong>
+                            </li>
+                        ))}
+                    </ul>
+                )}
 
-                <div className="d-flex flex-wrap gap-2 mt-3">
+                <div className="bv-acciones">
                     <button
                         type="button"
-                        className="btn btn-outline-primary"
+                        className="bv-boton secundario"
                         onClick={() => onEditar(ejercicio)}
                     >
-                        Editar ejercicio
+                        Editar
                     </button>
-
                     <button
                         type="button"
-                        className="btn btn-outline-danger"
+                        className="bv-boton peligro"
                         onClick={() => onEliminar(ejercicio)}
                     >
-                        Eliminar ejercicio
+                        Eliminar
                     </button>
                 </div>
-
-                {/* Aquí incorporaremos la pizarra cuando acordemos
-            el formato del dibujo con Guille e Iván. */}
             </div>
         </details>
     );
 }
-
-export default TarjetaEjercicio;

@@ -1,240 +1,353 @@
 import { useState } from "react";
+import { tipos, objetivos, materiales } from "../datos/catalogos";
 
-const objetivosDisponibles = [
-    { codigo: "RECEPCION", nombre: "Recepción" },
-    { codigo: "SAQUE", nombre: "Saque" },
-    { codigo: "DEFENSA", nombre: "Defensa" },
-    { codigo: "COLOCACION", nombre: "Colocación" },
-    { codigo: "ATAQUE", nombre: "Ataque" },
-    { codigo: "BLOQUEO", nombre: "Bloqueo" },
-    { codigo: "PREPARACION_FISICA", nombre: "Preparación física" },
-];
+function enteroPositivo(valor) {
+    if (String(valor).trim() === "") return null;
 
-function FormularioEjercicio({
+    const numero = Number(valor);
+    return Number.isInteger(numero) && numero > 0 ? numero : null;
+}
+
+export default function FormularioEjercicio({
     ejercicioInicial,
     onGuardar,
     onCancelar,
 }) {
-    const [formulario, setFormulario] = useState({
+    const [formulario, setFormulario] = useState(() => ({
         titulo: ejercicioInicial?.titulo ?? "",
         descripcion: ejercicioInicial?.descripcion ?? "",
         tipo: ejercicioInicial?.tipo ?? "ANALITICO",
-        objetivos: ejercicioInicial?.objetivos ?? [],
+        objetivos: [...(ejercicioInicial?.objetivos ?? [])],
         duracionMinutos: ejercicioInicial?.duracionMinutos ?? "",
         jugadoresMinimos: ejercicioInicial?.jugadoresMinimos ?? "",
-        material: ejercicioInicial?.material ?? "",
-    });
+        jugadoresMaximos: ejercicioInicial?.jugadoresMaximos ?? "",
+        material: (ejercicioInicial?.material ?? []).map((fila) => ({
+            ...fila,
+        })),
+    }));
 
-    const [error, setError] = useState("");
+    const [errores, setErrores] = useState({});
 
     function cambiarCampo(evento) {
         const { name, value } = evento.target;
+        setFormulario((anterior) => ({ ...anterior, [name]: value }));
+    }
 
+    function cambiarObjetivo(codigo) {
         setFormulario((anterior) => ({
             ...anterior,
-            [name]: value,
+            objetivos: anterior.objetivos.includes(codigo)
+                ? anterior.objetivos.filter((valor) => valor !== codigo)
+                : [...anterior.objetivos, codigo],
         }));
     }
 
-    function cambiarObjetivo(evento) {
-        const { value, checked } = evento.target;
+    function agregarMaterial() {
+        setFormulario((anterior) => {
+            const disponible = materiales.find(
+                (material) => !anterior.material.some(
+                    (fila) => fila.nombre === material.codigo
+                )
+            );
 
+            if (!disponible) return anterior;
+
+            return {
+                ...anterior,
+                material: [
+                    ...anterior.material,
+                    { nombre: disponible.codigo, cantidad: 1 },
+                ],
+            };
+        });
+    }
+
+    function cambiarMaterial(indice, campo, valor) {
         setFormulario((anterior) => ({
             ...anterior,
-            objetivos: checked
-                ? [...anterior.objetivos, value]
-                : anterior.objetivos.filter((objetivo) => objetivo !== value),
+            material: anterior.material.map((fila, posicion) =>
+                posicion === indice ? { ...fila, [campo]: valor } : fila
+            ),
+        }));
+    }
+
+    function quitarMaterial(indice) {
+        setFormulario((anterior) => ({
+            ...anterior,
+            material: anterior.material.filter(
+                (_, posicion) => posicion !== indice
+            ),
         }));
     }
 
     function guardar(evento) {
         evento.preventDefault();
-        setError("");
 
-        if (!formulario.titulo.trim() || !formulario.descripcion.trim()) {
-            setError("El título y la descripción no pueden estar en blanco.");
-            return;
+        const nuevosErrores = {};
+        const duracion = enteroPositivo(formulario.duracionMinutos);
+        const minimo = enteroPositivo(formulario.jugadoresMinimos);
+        const maximoVacio =
+            String(formulario.jugadoresMaximos).trim() === "";
+        const maximo = maximoVacio
+            ? null
+            : enteroPositivo(formulario.jugadoresMaximos);
+
+        if (!formulario.titulo.trim()) {
+            nuevosErrores.titulo = "Escribe un título.";
         }
 
-        if (formulario.objetivos.length === 0) {
-            setError("Selecciona al menos un objetivo.");
-            return;
+        if (!formulario.descripcion.trim()) {
+            nuevosErrores.descripcion = "Explica cómo se realiza el ejercicio.";
         }
 
-        const duracion = Number(formulario.duracionMinutos);
-        const jugadores = Number(formulario.jugadoresMinimos);
+        if (!tipos.some((tipo) => tipo.codigo === formulario.tipo)) {
+            nuevosErrores.tipo = "Selecciona un tipo válido.";
+        }
 
         if (
-            !Number.isInteger(duracion) ||
-            duracion < 1 ||
-            !Number.isInteger(jugadores) ||
-            jugadores < 1
+            formulario.objetivos.length === 0 ||
+            new Set(formulario.objetivos).size !== formulario.objetivos.length ||
+            formulario.objetivos.some(
+                (codigo) => !objetivos.some((objetivo) => objetivo.codigo === codigo)
+            )
         ) {
-            setError("La duración y los jugadores deben ser enteros mayores que cero.");
-            return;
+            nuevosErrores.objetivos = "Selecciona al menos un objetivo válido, sin repetir.";
         }
 
+        if (duracion === null) {
+            nuevosErrores.duracionMinutos = "Introduce minutos enteros mayores que cero.";
+        }
+
+        if (minimo === null) {
+            nuevosErrores.jugadoresMinimos = "Introduce un mínimo entero mayor que cero.";
+        }
+
+        if (!maximoVacio && maximo === null) {
+            nuevosErrores.jugadoresMaximos = "Introduce un entero positivo o deja vacío.";
+        } else if (maximo !== null && minimo !== null && maximo < minimo) {
+            nuevosErrores.jugadoresMaximos = "El máximo no puede ser inferior al mínimo.";
+        }
+
+        const nombres = formulario.material.map((fila) => fila.nombre);
+
+        if (
+            new Set(nombres).size !== nombres.length ||
+            formulario.material.some(
+                (fila) =>
+                    !materiales.some((material) => material.codigo === fila.nombre) ||
+                    enteroPositivo(fila.cantidad) === null
+            )
+        ) {
+            nuevosErrores.material =
+                "Selecciona materiales sin repetir y cantidades enteras mayores que cero.";
+        }
+
+        setErrores(nuevosErrores);
+
+        if (Object.keys(nuevosErrores).length > 0) return;
+
+        // Construimos solo los campos del contrato; no enviamos id ni propietario.
         onGuardar({
-            ...formulario,
             titulo: formulario.titulo.trim(),
             descripcion: formulario.descripcion.trim(),
-            material: formulario.material.trim(),
+            tipo: formulario.tipo,
+            objetivos: [...formulario.objetivos],
             duracionMinutos: duracion,
-            jugadoresMinimos: jugadores,
+            jugadoresMinimos: minimo,
+            jugadoresMaximos: maximo,
+            material: formulario.material.map((fila) => ({
+                nombre: fila.nombre,
+                cantidad: enteroPositivo(fila.cantidad),
+            })),
         });
     }
 
+    function atributos(campo) {
+        return {
+            id: campo,
+            name: campo,
+            value: formulario[campo],
+            onChange: cambiarCampo,
+            "aria-invalid": Boolean(errores[campo]),
+            "aria-describedby": errores[campo] ? `${campo}-error` : undefined,
+        };
+    }
+
+    function mostrarError(campo) {
+        return errores[campo] ? (
+            <p className="bv-error" id={`${campo}-error`}>
+                {errores[campo]}
+            </p>
+        ) : null;
+    }
+
     return (
-        <section className="card shadow-sm mb-4" aria-labelledby="titulo-formulario">
-            <div className="card-body">
-                <h2 id="titulo-formulario" className="h4 mb-3">
-                    {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
-                </h2>
+        <section className="bv-panel bv-formulario" aria-labelledby="titulo-formulario">
+            <header className="bv-fila">
+                <div>
+                    <p className="bv-antetitulo">DISEÑA TU EJERCICIO</p>
+                    <h2 id="titulo-formulario">
+                        {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
+                    </h2>
+                </div>
+                <button type="button" className="bv-boton secundario" onClick={onCancelar}>
+                    Cancelar
+                </button>
+            </header>
 
-                <form onSubmit={guardar}>
-                    {error && (
-                        <div className="alert alert-danger" role="alert">
-                            {error}
-                        </div>
-                    )}
+            <form onSubmit={guardar} noValidate>
+                {Object.keys(errores).length > 0 && (
+                    <p className="bv-error" role="alert">
+                        Revisa los campos indicados antes de guardar.
+                    </p>
+                )}
 
-                    <div className="mb-3">
-                        <label htmlFor="titulo" className="form-label">
-                            Título
-                        </label>
-                        <input
-                            id="titulo"
-                            name="titulo"
-                            className="form-control"
-                            value={formulario.titulo}
-                            onChange={cambiarCampo}
-                            required
-                        />
-                    </div>
+                <div className="bv-campo">
+                    <label htmlFor="titulo">Título</label>
+                    <input {...atributos("titulo")} required />
+                    {mostrarError("titulo")}
+                </div>
 
-                    <div className="mb-3">
-                        <label htmlFor="descripcion" className="form-label">
-                            Descripción
-                        </label>
-                        <textarea
-                            id="descripcion"
-                            name="descripcion"
-                            className="form-control"
-                            rows={4}
-                            value={formulario.descripcion}
-                            onChange={cambiarCampo}
-                            required
-                        />
-                    </div>
+                <div className="bv-campo">
+                    <label htmlFor="descripcion">Cómo se realiza</label>
+                    <textarea {...atributos("descripcion")} rows={4} required />
+                    {mostrarError("descripcion")}
+                </div>
 
-                    <div className="row g-3 mb-3">
-                        <div className="col-12 col-md-4">
-                            <label htmlFor="tipo" className="form-label">
-                                Tipo
-                            </label>
-                            <select
-                                id="tipo"
-                                name="tipo"
-                                className="form-select"
-                                value={formulario.tipo}
-                                onChange={cambiarCampo}
-                            >
-                                <option value="ANALITICO">Analítico</option>
-                                <option value="SINTETICO">Sintético</option>
-                                <option value="GLOBAL">Global</option>
-                            </select>
-                        </div>
-
-                        <div className="col-12 col-md-4">
-                            <label htmlFor="duracionMinutos" className="form-label">
-                                Duración (minutos)
-                            </label>
-                            <input
-                                id="duracionMinutos"
-                                name="duracionMinutos"
-                                type="number"
-                                min="1"
-                                step="1"
-                                className="form-control"
-                                value={formulario.duracionMinutos}
-                                onChange={cambiarCampo}
-                                required
-                            />
-                        </div>
-
-                        <div className="col-12 col-md-4">
-                            <label htmlFor="jugadoresMinimos" className="form-label">
-                                Jugadores mínimos
-                            </label>
-                            <input
-                                id="jugadoresMinimos"
-                                name="jugadoresMinimos"
-                                type="number"
-                                min="1"
-                                step="1"
-                                className="form-control"
-                                value={formulario.jugadoresMinimos}
-                                onChange={cambiarCampo}
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    <fieldset className="mb-3">
-                        <legend className="fs-6">Objetivos (elige al menos uno)</legend>
-
-                        <div className="d-flex flex-wrap gap-3">
-                            {objetivosDisponibles.map((objetivo) => (
-                                <div className="form-check" key={objetivo.codigo}>
-                                    <input
-                                        id={`objetivo-${objetivo.codigo}`}
-                                        type="checkbox"
-                                        className="form-check-input"
-                                        value={objetivo.codigo}
-                                        checked={formulario.objetivos.includes(objetivo.codigo)}
-                                        onChange={cambiarObjetivo}
-                                    />
-                                    <label
-                                        htmlFor={`objetivo-${objetivo.codigo}`}
-                                        className="form-check-label"
-                                    >
-                                        {objetivo.nombre}
-                                    </label>
-                                </div>
+                <div className="bv-grid-formulario">
+                    <div className="bv-campo">
+                        <label htmlFor="tipo">Tipo de ejercicio</label>
+                        <select {...atributos("tipo")}>
+                            {tipos.map((tipo) => (
+                                <option key={tipo.codigo} value={tipo.codigo}>
+                                    {tipo.nombre}
+                                </option>
                             ))}
+                        </select>
+                        {mostrarError("tipo")}
+                    </div>
+
+                    {[
+                        ["duracionMinutos", "Duración (minutos)"],
+                        ["jugadoresMinimos", "Jugadores mínimos"],
+                        ["jugadoresMaximos", "Jugadores máximos (opcional)"],
+                    ].map(([campo, texto]) => (
+                        <div className="bv-campo" key={campo}>
+                            <label htmlFor={campo}>{texto}</label>
+                            <input
+                                {...atributos(campo)}
+                                type="number"
+                                min="1"
+                                step="1"
+                                inputMode="numeric"
+                                required={campo !== "jugadoresMaximos"}
+                                placeholder={campo === "jugadoresMaximos" ? "Sin máximo" : ""}
+                            />
+                            {mostrarError(campo)}
                         </div>
-                    </fieldset>
+                    ))}
+                </div>
 
-                    <div className="mb-3">
-                        <label htmlFor="material" className="form-label">
-                            Material (opcional)
-                        </label>
-                        <input
-                            id="material"
-                            name="material"
-                            className="form-control"
-                            value={formulario.material}
-                            onChange={cambiarCampo}
-                        />
+                <fieldset className="bv-grupo">
+                    <legend>Objetivos · selecciona al menos uno</legend>
+                    <div className="bv-opciones">
+                        {objetivos.map((objetivo) => (
+                            <label className="bv-opcion" key={objetivo.codigo}>
+                                <input
+                                    type="checkbox"
+                                    checked={formulario.objetivos.includes(objetivo.codigo)}
+                                    onChange={() => cambiarObjetivo(objetivo.codigo)}
+                                    aria-describedby={errores.objetivos ? "objetivos-error" : undefined}
+                                />
+                                {objetivo.nombre}
+                            </label>
+                        ))}
                     </div>
+                    {mostrarError("objetivos")}
+                </fieldset>
 
-                    <div className="d-flex gap-2">
-                        <button type="submit" className="btn btn-primary">
-                            {ejercicioInicial ? "Guardar cambios" : "Guardar ejercicio"}
-                        </button>
+                <fieldset className="bv-grupo">
+                    <legend>Material necesario</legend>
+                    <p className="bv-secundario">
+                        Añade cada material y su cantidad. Si no necesitas material, deja la lista vacía.
+                    </p>
 
-                        <button
-                            type="button"
-                            className="btn btn-outline-secondary"
-                            onClick={onCancelar}
-                        >
-                            Cancelar
-                        </button>
-                    </div>
-                </form>
-            </div>
+                    {formulario.material.map((fila, indice) => (
+                        <div className="bv-material" key={indice}>
+                            <div className="bv-campo">
+                                <label htmlFor={`material-${indice}`}>Material {indice + 1}</label>
+                                <select
+                                    id={`material-${indice}`}
+                                    value={fila.nombre}
+                                    onChange={(evento) =>
+                                        cambiarMaterial(indice, "nombre", evento.target.value)
+                                    }
+                                    aria-describedby={errores.material ? "material-error" : undefined}
+                                >
+                                    {materiales.map((material) => (
+                                        <option
+                                            key={material.codigo}
+                                            value={material.codigo}
+                                            disabled={formulario.material.some(
+                                                (otra, posicion) =>
+                                                    posicion !== indice &&
+                                                    otra.nombre === material.codigo
+                                            )}
+                                        >
+                                            {material.nombre}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="bv-campo">
+                                <label htmlFor={`cantidad-${indice}`}>Cantidad</label>
+                                <input
+                                    id={`cantidad-${indice}`}
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    inputMode="numeric"
+                                    value={fila.cantidad}
+                                    onChange={(evento) =>
+                                        cambiarMaterial(indice, "cantidad", evento.target.value)
+                                    }
+                                    aria-describedby={errores.material ? "material-error" : undefined}
+                                />
+                            </div>
+
+                            <button
+                                type="button"
+                                className="bv-boton peligro"
+                                onClick={() => quitarMaterial(indice)}
+                                aria-label={`Quitar material ${indice + 1}`}
+                            >
+                                Quitar
+                            </button>
+                        </div>
+                    ))}
+
+                    {mostrarError("material")}
+
+                    <button
+                        type="button"
+                        className="bv-boton secundario"
+                        onClick={agregarMaterial}
+                        disabled={formulario.material.length >= materiales.length}
+                    >
+                        + Añadir material
+                    </button>
+                </fieldset>
+
+                <div className="bv-acciones">
+                    <button type="submit" className="bv-boton">
+                        {ejercicioInicial ? "Guardar cambios" : "Crear ejercicio"}
+                    </button>
+                    <button type="button" className="bv-boton secundario" onClick={onCancelar}>
+                        Cancelar
+                    </button>
+                </div>
+            </form>
         </section>
     );
 }
-
-export default FormularioEjercicio;

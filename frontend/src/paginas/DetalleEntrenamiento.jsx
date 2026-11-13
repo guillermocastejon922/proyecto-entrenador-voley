@@ -88,7 +88,7 @@ export default function DetalleEntrenamiento({
 
                                 <div className="entrenamiento-ejercicio-contenido">
                                     <div className="entrenamiento-ejercicio-cabecera">
-                                        <h3 className="h5 mb-0">{ejercicio.nombre}</h3>
+                                        <h3 className="h5 mb-0">{ejercicio.titulo}</h3>
 
                                         <span className="bv-tipo">
                                             {Number(ejercicio.duracionMinutos) || 0} min

@@ -221,9 +221,10 @@ son específicos de cada equipo.
 
 ## 12. Estado de las pruebas
 
-Fecha: 12/11/2026.
+Fecha: 13/11/2026.
 
-52 pruebas automáticas superadas en el backend.
+71 pruebas automáticas superadas en el backend,
+incluidas las 7 pruebas de persistencia con MySQL.
 
 Comprobaciones realizadas:
 

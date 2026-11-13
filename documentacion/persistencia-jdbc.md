@@ -14,9 +14,9 @@ PreparedStatement y recursos cerrados. Guardar/actualizar incluyen ejercicio, ob
 Actualizar bloquea por ID y propietario con FOR UPDATE; datos idénticos devuelven true. Lecturas usan una instantánea REPEATABLE_READ. DELETE conserva catálogos y elimina relaciones por CASCADE.
 Sin resultados: colección vacía, búsqueda null, actualización/borrado false. Fallo SQL: excepción. Las listas se recuperan ordenadas por código/nombre; su orden original no se almacena. El DAO rechaza listas/elementos null y objetivos vacíos. No crea ni normaliza materiales automáticamente.
 
-## Integración de aplicación todavía pendiente
+## Integración de aplicación: revisión anterior y actualización de Guille
 Tener DAO en el mismo backend no significa tener el flujo HTTP conectado.
-En ivan, SecurityConfig sigue usando InMemoryUserDetailsManager, AuthController expone csrf/me y EjercicioController solo POST /api/ejercicios/prueba. Faltan registro real, autenticación contra EntrenadorDAO y CRUD HTTP contra EjercicioDAO.
+En la revisión anterior de ivan, SecurityConfig usaba InMemoryUserDetailsManager, AuthController expone csrf/me y EjercicioController solo POST /api/ejercicios/prueba. Faltan registro real, autenticación contra EntrenadorDAO y CRUD HTTP contra EjercicioDAO.
 Guille coordina beans Spring, servicios, seguridad, BCrypt y errores HTTP; AD proporciona persistencia y pruebas. Las implementaciones DAO no son componentes automáticos: acordar su registro/inyección con PSP. No aceptar entrenadorId del JSON: el servicio obtiene la identidad de la sesión.
 
 ## Firmas existentes
@@ -33,7 +33,7 @@ Ejercicio guardar(int entrenadorId, Ejercicio ejercicio);
 boolean actualizar(int entrenadorId, Ejercicio ejercicio);
 boolean eliminar(int entrenadorId, int ejercicioId);
 ```
-Ya están implementadas; no son clases por crear. Su integración funcional con PSP sigue pendiente. Normalización de email y material debe acordarse antes de cambiar comportamiento.
+Ya están implementadas; no son clases por crear. Guille confirma ahora AuthService.java y PersistenciaConfig.java creados y EntrenadorDAO registrado en Spring. Él conecta registro, login, seguridad y CRUD. Email: normalización en servicios con trim().toLowerCase(Locale.ROOT) en registro y login; el DAO no normaliza. No modificar AuthService, SecurityConfig, AuthController, EjercicioService ni PersistenciaConfig sin coordinación previa. Esta actualización recoge su comunicación, no una nueva comprobación de código o ejecución de pruebas.
 
 ## Ejecuciones documentadas: no mezclar resultados
 | Fuente / contexto | Resultado reportado | Interpretación |
@@ -64,11 +64,12 @@ $env:RUN_MYSQL_TESTS = 'true'
 ```
 No usar volleycoach para las pruebas de limpieza. Cada test crea datos únicos y elimina sus filas. Los hashes ficticios de pruebas DAO no sirven como cuentas demo para login. Nuevas instancias DAO prueban conexiones nuevas; el reinicio completo y la integración con sesión deben comprobarse aparte.
 
-## Siguiente bloque de AD
-No se necesitan tablas nuevas para el catálogo: material y ejercicio_material ya existen.
-1. Preparar MaterialDAO de lectura sobre material(nombre), sin cambiar JSON ni esquema.
-2. Cerrar con Guille/Josele la lista y grafía canónica; frontend usa provisionalmente balon, cono, red, aro, peto. Los ejemplos anteriores usaban balón.
-3. Insertar el catálogo aprobado mediante script incremental, sin modificar datos existentes a ciegas.
-4. Coordinar integración de servicios y probar dos usuarios reales.
-Consultar propuestas y SQL pendiente de aprobación en siguiente-bloque-ad.md.
-Equipos, categorías y sesiones quedan para un contrato posterior; no deducir tablas definitivas de pantallas provisionales.
+## Siguiente bloque de AD confirmado por Guille
+No se necesitan tablas nuevas: material y ejercicio_material ya existen y conservan su estructura y JSON nombre + cantidad.
+1. Implementar MaterialDAO y MaterialDAOImpl con ArrayList<String> listar() y boolean existe(String nombre); comparación exacta de mayúsculas, tildes y espacios, independiente de la equivalencia de MySQL. Sin bean Material.
+2. Añadir pruebas aisladas de persistencia. No esperar la lista definitiva para implementar.
+3. Preparar SQL sin ejecutar la carga compartida: balon, cono, red, aro y peto están aceptados como valores iniciales canónicos, pero Guille/Josele deben confirmar la lista definitiva y posibles ampliaciones.
+4. Guille registra el DAO en Spring, crea GET /api/materiales y valida desde EjercicioService. React consume la API; MySQL es la fuente de verdad.
+5. Trabajar en ivan y comunicar resultados antes de otro Pull Request.
+Consultar siguiente-bloque-ad.md y CODEX_AD.md. Guille reporta 71 pruebas correctas, incluidas 7 MySQL, y su rama sincronizada con main; no se han reejecutado aquí.
+Equipos, categorías y sesiones quedan para un contrato posterior. Está aceptado que las sesiones conserven copias históricas de los ejercicios; no crear todavía sus tablas definitivas.

@@ -1,12 +1,5 @@
 package com.volleycoach.modelo.dao;
 
-<<<<<<< HEAD
-=======
-import com.volleycoach.modelo.dao.EmailDuplicadoException;
-import com.volleycoach.modelo.dao.AccesoDatosException;
-import com.volleycoach.modelo.dao.ConexionBD;
-import com.volleycoach.modelo.dao.EntrenadorDAO;
->>>>>>> origin/ivan
 import com.volleycoach.modelo.beans.Entrenador;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

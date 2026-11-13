@@ -1,12 +1,12 @@
 # Siguiente bloque AD: catálogo de materiales
-Fecha: 13/11/2026. PROPUESTA de coordinación; no sustituye un acuerdo del equipo.
+Fecha: 13/11/2026. Acuerdos confirmados expresamente por Guille. Solo la lista definitiva del catálogo y su carga compartida siguen pendientes.
 
 ## No hacen falta tablas nuevas ahora
 material(nombre PK) y ejercicio_material(ejercicio_id, material_nombre, cantidad) ya cubren el catálogo y su uso en ejercicios. No crear otra tabla de materiales, ni agregar un ID numérico al JSON.
 Equipos, categorías y sesiones requieren un contrato posterior. No hay atributos definitivos suficientes para publicar su SQL de producción.
 
-## Propuesta concreta para confirmar con Guille y Josele
-Conservar los valores provisionales de frontend/src/datos/catalogos.js en josele 88025ca:
+## Convención y cinco valores iniciales aceptados
+Guille acepta estos cinco valores iniciales. Puede haber ampliaciones; la lista definitiva debe confirmarse con Guille y Josele:
 | Valor canónico en material.nombre y JSON material[].nombre | Etiqueta visual |
 | --- | --- |
 | balon | Balón |
@@ -15,10 +15,10 @@ Conservar los valores provisionales de frontend/src/datos/catalogos.js en josele
 | aro | Aro |
 | peto | Peto |
 
-Mantener nombre+cantidad en JSON. El campo nombre transportaría el valor canónico sin tildes, no la etiqueta. Esto es una propuesta; los ejemplos previos usan balón. Al aprobarla, actualizar ejemplos y validación del contrato común.
+Mantener nombre+cantidad en JSON. El campo nombre transporta el valor canónico en minúsculas y sin tildes; la etiqueta visual puede contener tildes. Los ejemplos antiguos con balón no definen el valor canónico. Coordinar su corrección en el contrato común; Guille implementa la validación del servicio.
 No ampliar la lista unilateralmente. No basar la igualdad del contrato en utf8mb4_unicode_ci, porque puede tratar variantes de tildes/mayúsculas como equivalentes.
 
-## SQL preparado para después del acuerdo
+## SQL preparado; carga compartida todavía no autorizada
 Nombre previsto: base-datos/02_catalogo_materiales.sql.
 Primero revisar la base seleccionada y todos los nombres ya presentes:
 ```sql
@@ -31,7 +31,7 @@ Si existen variantes (p. ej. balón, BALON o espacios), detener la carga y acord
 
 Solo si el equipo confirma la lista y no hay variantes conflictivas:
 ```sql
--- Propuesta pendiente de confirmación. Seleccionar la BD conscientemente.
+-- BORRADOR: lista definitiva pendiente. NO ejecutar la carga compartida todavía.
 -- Para la aplicación: USE volleycoach;
 -- Para pruebas aisladas: USE volleycoach_test;
 START TRANSACTION;
@@ -58,24 +58,25 @@ ORDER BY nombre;
 ```
 El script no crea tablas, no elimina materiales adicionales y puede repetirse sin insertar los nombres equivalentes que ya existen. Ante error antes del COMMIT, hacer ROLLBACK y revisar el error. No ejecutar aquí ni en pruebas automáticas contra la base de trabajo.
 
-## Contrato propuesto de MaterialDAO
+## Contrato confirmado de MaterialDAO
 ```java
 ArrayList<String> listar();
 boolean existe(String nombre);
 ```
 Listar ordena por nombre y devuelve lista vacía si no hay filas. Existe compara nombre exacto y devuelve false para null/no encontrado. No normaliza ni inserta. Errores de BD -> AccesoDatosException.
-La implementación y tests locales pueden prepararse sin conocer el catálogo oficial. Revisar con Guille estas firmas antes de conectar su servicio. No crear un bean Material innecesario: una lista de nombres cubre esta propuesta.
+Implementar MaterialDAO, MaterialDAOImpl y pruebas aisladas sin esperar la lista definitiva. Las firmas y la comparación exacta están confirmadas; no crear un bean Material. La devolución de false para null es la política local propuesta para este caso límite y debe quedar probada.
 
-## Preguntas concretas para Guille (y catálogo con Josele)
-1. ¿Confirmamos balon, cono, red, aro, peto como valores canónicos de material.nombre y JSON, con tildes solo en las etiquetas?
-2. ¿Te sirven MaterialDAO.listar() y existe(String), con coincidencia exacta? AD prepara DAO/tests; ¿te encargas de registro Spring, validación del servicio y del endpoint de catálogo si decidimos usarlo?
-3. EntrenadorDAO/EjercicioDAO ya están implementados: ¿qué tarea de integración estás haciendo ahora para no duplicarla? Acordar normalización de email antes de cambiar el registro/login.
-
-No hace falta esperar para preparar MaterialDAO con tests aislados y revisar documentación. Sí hay que cerrar nombres antes de cargar el catálogo compartido, y coordinar antes de editar servicios/seguridad comunes.
+## Reparto confirmado y coordinación restante
+AD implementa DAO, pruebas de persistencia y prepara el SQL; Guille registra el DAO en PersistenciaConfig.java, crea GET /api/materiales y valida en EjercicioService. React consultará la API; MySQL será la fuente de verdad.
+Guille confirma AuthService.java y PersistenciaConfig.java creados y EntrenadorDAO registrado. Se ocupa de registro, login, seguridad y CRUD de ejercicios. No modificar AuthService, SecurityConfig, AuthController, EjercicioService ni PersistenciaConfig sin coordinación previa.
+Email: el servicio aplica trim().toLowerCase(Locale.ROOT) en registro y login. El DAO no normaliza.
+No hace falta otro acuerdo para empezar el DAO y sus pruebas. Sí falta confirmar con Guille/Josele la lista definitiva antes de cargar el catálogo compartido.
+Trabajar en ivan y comunicar resultados antes de otro Pull Request. No abrirlo automáticamente.
+Guille reporta su rama sincronizada con main y 71 pruebas correctas, incluidas 7 MySQL; no es una ejecución realizada durante esta edición documental.
 
 ## Próximas entidades: solo preguntas de diseño
 Tras el primer flujo real, concretar equipo y sus atributos, pertenencia N:M de entrenadores y rol, pertenencia de jugadores, significado de categoría (texto o catálogo), sesión por equipo, fecha/hora, objetivos y orden de ejercicios. La sesión necesita una copia histórica independiente del ejercicio original, incluidos materiales y objetivos.
 No generar CREATE TABLE de esas entidades hasta acordar estas decisiones. No se bloquea el bloque actual por ello.
 
 ## Prompt breve para Codex local
-Actualiza las referencias remotas sin perder mis cambios locales. Lee documentacion/CODEX_AD.md de origin/ivan y documentacion/siguiente-bloque-ad.md. Implementa el bloque MaterialDAO y sus pruebas sobre el esquema existente. Trata lista y firmas como propuesta revisable, no como aprobación del equipo. No ejecutes el catálogo compartido ni modifiques servicios de Guille. Al terminar, informa de pruebas ejecutadas/omitidas y decisiones pendientes.
+Actualiza las referencias remotas sin perder mis cambios locales. Lee documentacion/CODEX_AD.md de origin/ivan y documentacion/siguiente-bloque-ad.md. Implementa el bloque MaterialDAO y sus pruebas sobre el esquema existente. Las firmas y la convención canónica están confirmadas; solo la lista definitiva y la carga compartida siguen pendientes. Prepara el SQL como borrador sin ejecutarlo. No ejecutes el catálogo compartido ni modifiques servicios de Guille. Al terminar, informa de pruebas ejecutadas/omitidas y decisiones pendientes para comunicarlo al equipo antes de otro PR. No abras un PR automáticamente.

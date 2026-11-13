@@ -138,6 +138,7 @@ export default function Acceso({
     const correoLimpio = correo.trim();
     const correoValido = CORREO_VALIDO.test(correoLimpio);
 
+    // Requisitos de contraseña acordados con el backend.
     const requisitos = [
         {
             texto: "9 caracteres o más",
@@ -155,6 +156,11 @@ export default function Acceso({
             texto: "Un número",
             cumplido: /[0-9]/.test(contrasena),
         },
+        {
+            // BCrypt admite un máximo de 72 bytes en UTF-8.
+            texto: "Máximo 72 bytes",
+            cumplido: new TextEncoder().encode(contrasena).length <= 72,
+        },
     ];
 
     const contrasenaValida = requisitos.every(
@@ -165,12 +171,17 @@ export default function Acceso({
         repetirContrasena.length > 0 &&
         contrasena === repetirContrasena;
 
+    // Comprobamos los mismos límites que utiliza el backend.
     const formularioValido = registro
         ? nombre.trim().length > 0 &&
+        nombre.trim().length <= 150 &&
         correoValido &&
+        correoLimpio.length <= 254 &&
         contrasenaValida &&
         coinciden
-        : correoValido && contrasena.length > 0;
+        : correoValido &&
+        contrasena.length > 0 &&
+        new TextEncoder().encode(contrasena).length <= 72;
 
     function actualizar(setter) {
         return (event) => {

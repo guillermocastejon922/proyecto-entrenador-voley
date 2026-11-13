@@ -1,4 +1,4 @@
-package main.java.com.volleycoach.modelo.dao;
+package com.volleycoach.modelo.dao;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

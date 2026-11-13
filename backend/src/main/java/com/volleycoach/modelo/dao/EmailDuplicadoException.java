@@ -1,5 +1,5 @@
-package main.java.com.volleycoach.modelo.dao;
-import main.java.com.volleycoach.modelo.dao.AccesoDatosException;
+package com.volleycoach.modelo.dao;
+import com.volleycoach.modelo.dao.AccesoDatosException;
 
 /** Permite que el servicio distinga un email duplicado de otros fallos SQL. */
 public class EmailDuplicadoException extends AccesoDatosException {

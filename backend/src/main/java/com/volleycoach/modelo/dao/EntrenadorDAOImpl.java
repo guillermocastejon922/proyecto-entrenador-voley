@@ -1,8 +1,8 @@
-package main.java.com.volleycoach.modelo.dao;
+package com.volleycoach.modelo.dao;
 
-import main.java.com.volleycoach.modelo.dao.AccesoDatosException;
-import main.java.com.volleycoach.modelo.dao.ConexionBD;
-import main.java.com.volleycoach.modelo.dao.EntrenadorDAO;
+import com.volleycoach.modelo.dao.AccesoDatosException;
+import com.volleycoach.modelo.dao.ConexionBD;
+import com.volleycoach.modelo.dao.EntrenadorDAO;
 import com.volleycoach.modelo.beans.Entrenador;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

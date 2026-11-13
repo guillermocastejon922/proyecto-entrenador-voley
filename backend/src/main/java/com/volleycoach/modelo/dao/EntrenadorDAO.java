@@ -1,4 +1,4 @@
-package main.java.com.volleycoach.modelo.dao;
+package com.volleycoach.modelo.dao;
 
 import com.volleycoach.modelo.beans.Entrenador;
 

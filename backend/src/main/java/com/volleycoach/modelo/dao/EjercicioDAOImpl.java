@@ -1,7 +1,7 @@
-package main.java.com.volleycoach.modelo.dao;
+package com.volleycoach.modelo.dao;
 
-import main.java.com.volleycoach.modelo.beans.Ejercicio;
-import main.java.com.volleycoach.modelo.beans.MaterialEjercicio;
+import com.volleycoach.modelo.beans.Ejercicio;
+import com.volleycoach.modelo.beans.MaterialEjercicio;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 import com.volleycoach.modelo.dao.EjercicioDAO;
-import main.java.com.volleycoach.modelo.dao.AccesoDatosException;
+import com.volleycoach.modelo.dao.AccesoDatosException;
 
 public class EjercicioDAOImpl implements EjercicioDAO {
 

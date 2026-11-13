@@ -1,6 +1,6 @@
-package main.java.com.volleycoach.modelo.dao;
+package com.volleycoach.modelo.dao;
 
-import main.java.com.volleycoach.modelo.beans.Ejercicio;
+import com.volleycoach.modelo.beans.Ejercicio;
 import java.util.ArrayList;
 
 /** El servicio obtiene entrenadorId de la sesión, nunca del JSON del cliente. */

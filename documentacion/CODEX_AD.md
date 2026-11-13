@@ -101,3 +101,11 @@ Implementado: JDBC con parámetros, cierre de recursos, configuración externa, 
 Dependencia de integración: tras `git fetch origin`, `main` sigue sin backend Java y `origin/guille` permanece en `d4a2b81`. No se han fusionado ramas ni duplicado beans/proyecto. Falta incorporar el backend por el flujo del equipo y añadir mysql-connector-j runtime al POM real. Mientras tanto `backend/validar-ad.ps1` permite compilar contra una exportación temporal del backend de Guille con el driver, sin cambiar ramas.
 
 Pruebas: 20 tests originales correctos antes de añadir AD; con AD, 27 correctos y 7 MySQL omitidos, sin fallos, usando Java 21.0.13/Maven 3.10.0 en una copia temporal. No se han ejecutado pruebas MySQL: faltan configuración de acceso y confirmación de esquema test. No se ha modificado ninguna base de datos ni se declara terminado el flujo HTTP/React. Detalles, comandos y pendientes en `documentacion/persistencia-jdbc.md`.
+
+## Ejecución del backend integrado — 13/11/2026
+
+El checkout de `ivan` ya contiene `backend/pom.xml`, el wrapper, los beans, los DAO y las clases/tests de seguridad del equipo. El POM incluye mysql-connector-j runtime. La validación de este bloque se ha ejecutado directamente sobre `backend`, sin exportar otra rama.
+
+Corregido `backend/mvnw.cmd`: la lectura de `Target[0]` fallaba si el directorio `.m2` no tenía una propiedad Target informada. Ahora se comprueba antes de indexar y se usa la ruta normal en ese caso.
+
+Comando ejecutado desde `backend`: `./mvnw.cmd clean test`, con `JAVA_HOME=C:\Users\Lenovo\.jdks\corretto-21.0.13`, `MAVEN_USER_HOME=C:\Users\Lenovo\.m2` y `MAVEN_ARGS=--no-transfer-progress`, establecidos solo para el proceso. Resultado: BUILD SUCCESS, código 0; 66 tests contabilizados, 59 correctos, 0 fallos, 0 errores y 7 MySQL omitidos por no activar RUN_MYSQL_TESTS. Duración: 02:03 min. La salida completa se conserva localmente en `backend/maven-clean-test.log` (ignorado por Git). No se han modificado la configuración permanente de Java ni bases de datos; las pruebas MySQL siguen pendientes.

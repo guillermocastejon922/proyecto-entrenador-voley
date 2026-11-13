@@ -1,5 +1,6 @@
-package com.volleycoach.modelo.dao;
+package main.java.com.volleycoach.modelo.dao;
 
+import com.volleycoach.modelo.dao.EmailDuplicadoException;
 import com.volleycoach.modelo.dao.AccesoDatosException;
 import com.volleycoach.modelo.dao.ConexionBD;
 import com.volleycoach.modelo.dao.EntrenadorDAO;

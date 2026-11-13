@@ -1,6 +1,6 @@
 import { tipos, objetivos, materiales, etiqueta } from "../datos/catalogos";
 
-export default function TarjetaEjercicio({ ejercicio, onEditar, onEliminar }) {
+export default function TarjetaEjercicio({ ejercicio, onEditar, onDuplicar, onEliminar }) {
     const jugadores = ejercicio.jugadoresMaximos == null
         ? `${ejercicio.jugadoresMinimos}+ jugadores`
         : ejercicio.jugadoresMinimos === ejercicio.jugadoresMaximos

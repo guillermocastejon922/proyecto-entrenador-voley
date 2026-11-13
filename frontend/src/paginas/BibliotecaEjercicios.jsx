@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import TarjetaEjercicio from "../componentes/TarjetaEjercicio";
 import FormularioEjercicio from "../componentes/FormularioEjercicio";
-import { ejerciciosPrueba } from "../datos/ejerciciosPrueba";
 import { tipos, objetivos, materiales } from "../datos/catalogos";
 import "./BibliotecaEjercicios.css";
 import { confirmarEliminacion, avisarExito } from "../servicios/alertas";
 import BotonTema from "../componentes/BotonTema";
+import Marca from "../componentes/Marca";
+import SelectorCreacionEjercicio from "../componentes/SelectorCreacionEjercicio";
 
 const filtrosVacios = {
     texto: "",
@@ -21,17 +22,45 @@ function normalizar(texto) {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) {
-    const [ejercicios, setEjercicios] = useState(ejerciciosPrueba);
+export default function BibliotecaEjercicios({
+    tema,
+    ejercicios,
+    setEjercicios,
+    onCambiarTema,
+    onVolver,
+}) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [mostrarSelector, setMostrarSelector] = useState(false);
     const [ejercicioEnEdicion, setEjercicioEnEdicion] = useState(null);
     const [filtros, setFiltros] = useState(filtrosVacios);
     const [orden, setOrden] = useState("original");
-    const siguienteId = useRef(4);
     const zonaFormulario = useRef(null);
     const listadoEjercicios = useRef(null);
 
+    function abrirSelectorCreacion() {
+        // Conservamos cualquier formulario que ya esté abierto.
+        if (mostrarFormulario) {
+            zonaFormulario.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+
+            zonaFormulario.current?.querySelector("#titulo")?.focus();
+            return;
+        }
+
+        setMostrarSelector(true);
+
+        requestAnimationFrame(() => {
+            zonaFormulario.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        });
+    }
+
     function abrirFormulario(ejercicio = null) {
+        setMostrarSelector(false);
         setEjercicioEnEdicion(ejercicio);
         setMostrarFormulario(true);
 
@@ -58,7 +87,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
             void avisarExito("Ejercicio actualizado en la biblioteca de prueba.");
         } else {
             // Identificador exclusivo del modo de prueba.
-            const nuevo = { ...datos, id: siguienteId.current++ };
+            const nuevo = { ...datos, id: crypto.randomUUID() };
             setEjercicios((anteriores) => [...anteriores, nuevo]);
             void avisarExito("Ejercicio creado en la biblioteca de prueba.");
         }
@@ -69,7 +98,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
     function duplicarEjercicio(ejercicio) {
         const copia = {
             ...ejercicio,
-            id: siguienteId.current++,
+            id: crypto.randomUUID(),
             titulo: `${ejercicio.titulo} (copia)`,
 
             // Copiamos también las listas y los objetos interiores.
@@ -212,7 +241,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
     return (
         <div className="biblioteca" data-tema={tema}>
             <header className="bv-cabecera">
-                <span className="bv-marca">VolleyCoach</span>
+                <Marca tema={tema} className="bv-marca" />
                 <div className="bv-acciones">
                     <BotonTema
                         tema={tema}
@@ -234,18 +263,24 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                             Encuentra una idea, adáptala a tu equipo y vuelve a la pista.
                         </p>
                     </div>
-                    <button className="bv-boton" onClick={() => abrirFormulario()}>
+                    <button className="bv-boton" onClick={abrirSelectorCreacion}>
                         + Nuevo ejercicio
                     </button>
                 </header>
 
                 <p className="bv-aviso">
-                    <strong>Biblioteca de prueba.</strong> Los cambios se pierden al
-                    recargar o salir de esta pantalla.
+                    <strong>Biblioteca de prueba.</strong> Los cambios se conservan al
+                    cambiar de pantalla, pero se pierden al recargar.
                 </p>
 
 
                 <div ref={zonaFormulario}>
+                    {mostrarSelector && (
+                        <SelectorCreacionEjercicio
+                            onCrearManual={() => abrirFormulario()}
+                            onCancelar={() => setMostrarSelector(false)}
+                        />
+                    )}
                     {mostrarFormulario && (
                         <FormularioEjercicio
                             key={ejercicioEnEdicion?.id ?? "nuevo"}
@@ -468,7 +503,7 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
                             <button
                                 type="button"
                                 className="bv-boton"
-                                onClick={() => abrirFormulario()}
+                                onClick={abrirSelectorCreacion}
                             >
                                 + Crear mi primer ejercicio
                             </button>

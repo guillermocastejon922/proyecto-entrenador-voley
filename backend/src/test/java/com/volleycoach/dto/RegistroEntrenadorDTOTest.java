@@ -39,8 +39,7 @@ public class RegistroEntrenadorDTOTest {
         return new RegistroEntrenadorDTO(
                 "Entrenador de prueba",
                 "entrenador@ejemplo.com",
-                "VolleyCoach123"
-        );
+                "VolleyCoach123");
     }
 
     // Método auxiliar para comprobar si un campo
@@ -49,12 +48,10 @@ public class RegistroEntrenadorDTOTest {
             RegistroEntrenadorDTO registro,
             String campo) {
 
-        Set<ConstraintViolation<RegistroEntrenadorDTO>> errores =
-                validator.validate(registro);
+        Set<ConstraintViolation<RegistroEntrenadorDTO>> errores = validator.validate(registro);
 
         // Recorremos todos los errores encontrados.
-        for (ConstraintViolation<RegistroEntrenadorDTO> error
-                : errores) {
+        for (ConstraintViolation<RegistroEntrenadorDTO> error : errores) {
 
             if (error.getPropertyPath().toString().equals(campo)) {
                 return true;
@@ -140,13 +137,14 @@ public class RegistroEntrenadorDTOTest {
         assertTrue(contieneError(registro, "password"));
     }
 
-    // PRUEBA 8: Contraseña demasiado corta.
+    // Comprobamos que una contraseña de 8 caracteres no es válida,
+    // aunque cumpla los requisitos de mayúsculas, minúsculas y números.
     @Test
     public void passwordDemasiadoCorto() {
 
         RegistroEntrenadorDTO registro = crearRegistroValido();
 
-        registro.setPassword("1234567");
+        registro.setPassword("Voley123");
 
         assertTrue(contieneError(registro, "password"));
     }
@@ -160,5 +158,60 @@ public class RegistroEntrenadorDTOTest {
         registro.setPassword("a".repeat(73));
 
         assertTrue(contieneError(registro, "password"));
+    }
+
+    // PRUEBA 10: Contraseña sin mayúsculas.
+    @Test
+    public void passwordSinMayuscula() {
+
+        RegistroEntrenadorDTO registro = crearRegistroValido();
+
+        registro.setPassword("voleibol123");
+
+        assertTrue(contieneError(registro, "password"));
+    }
+
+    // PRUEBA 11: Contraseña sin minúsculas.
+    @Test
+    public void passwordSinMinuscula() {
+
+        RegistroEntrenadorDTO registro = crearRegistroValido();
+
+        registro.setPassword("VOLEIBOL123");
+
+        assertTrue(contieneError(registro, "password"));
+    }
+
+    // PRUEBA 12: Contraseña sin números.
+    @Test
+    public void passwordSinNumero() {
+
+        RegistroEntrenadorDTO registro = crearRegistroValido();
+
+        registro.setPassword("VolleyCoach");
+
+        assertTrue(contieneError(registro, "password"));
+    }
+
+    // PRUEBA 13: Contraseña válida de exactamente 9 caracteres.
+    @Test
+    public void passwordLongitudMinimaValida() {
+
+        RegistroEntrenadorDTO registro = crearRegistroValido();
+
+        registro.setPassword("Volley123");
+
+        assertTrue(validator.validate(registro).isEmpty());
+    }
+
+    // PRUEBA 14: Contraseña válida con caracteres especiales.
+    @Test
+    public void passwordConCaracteresEspeciales() {
+
+        RegistroEntrenadorDTO registro = crearRegistroValido();
+
+        registro.setPassword("VolleyCoach123!");
+
+        assertTrue(validator.validate(registro).isEmpty());
     }
 }

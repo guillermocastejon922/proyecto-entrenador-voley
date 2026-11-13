@@ -61,8 +61,16 @@ Validaciones:
 - Nombre obligatorio, máximo 150 caracteres.
 - Correo obligatorio, válido y máximo 254 caracteres.
 - Correo único en la base de datos.
-- Contraseña obligatoria, mínimo 8 caracteres.
+- Contraseña obligatoria, mínimo 9 caracteres.
+- Al menos una letra mayúscula.
+- Al menos una letra minúscula.
+- Al menos un número.
 - Contraseña de máximo 72 bytes en UTF-8.
+- Caracteres especiales permitidos, pero no obligatorios.
+
+Estas validaciones se aplican tanto en React como
+en Spring Boot. El backend es el responsable final
+de garantizar su cumplimiento.
 
 Respuesta prevista: HTTP 201.
 

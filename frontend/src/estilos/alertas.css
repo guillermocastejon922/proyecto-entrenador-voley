@@ -1,0 +1,80 @@
+.swal2-popup.voley-alerta {
+    max-width: calc(100vw - 32px);
+    border: 2px solid var(--alerta-borde);
+    border-radius: 20px;
+    box-shadow: 0 18px 60px rgb(0 0 0 / 20%);
+    font-family: Inter, Arial, sans-serif;
+}
+
+.voley-alerta .voley-alerta-titulo {
+    font-size: 1.5rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.voley-alerta .voley-alerta-texto {
+    color: var(--alerta-secundario);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.voley-alerta .voley-alerta-acciones {
+    gap: 12px;
+    padding: 0 16px;
+}
+
+.voley-alerta-boton {
+    min-height: 46px;
+    padding: 11px 20px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--alerta-principal);
+    color: var(--alerta-texto-boton);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.voley-alerta-boton:hover {
+    filter: brightness(0.93);
+}
+
+.voley-alerta-cancelar {
+    border-color: var(--alerta-borde);
+    background: transparent;
+    color: inherit;
+}
+
+.voley-alerta-boton:focus-visible,
+.voley-alerta .voley-alerta-cerrar:focus-visible {
+    outline: 3px solid var(--alerta-principal);
+    outline-offset: 3px;
+}
+
+.voley-alerta .voley-alerta-cerrar {
+    color: var(--alerta-secundario);
+}
+
+.voley-alerta .swal2-timer-progress-bar {
+    background: var(--alerta-principal);
+}
+
+.swal2-popup.swal2-toast.voley-alerta {
+    border-radius: 14px;
+}
+
+.swal2-toast.voley-alerta .voley-alerta-titulo {
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+    .voley-alerta .voley-alerta-acciones {
+        width: 100%;
+    }
+
+    .voley-alerta-boton {
+        flex: 1;
+    }
+}

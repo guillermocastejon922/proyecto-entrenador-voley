@@ -1,0 +1,657 @@
+/* AZUL Y HIELO */
+.acceso {
+    --fondo: #f1f5f9;
+    --tarjeta: #ffffff;
+    --campo: #f8fafc;
+    --borde: #94a3b8;
+
+    --texto: #182638;
+    --secundario: #526277;
+
+    --principal: #234b76;
+    --principal-hover: #193a5e;
+    --texto-boton: #ffffff;
+
+    --correcto: #24734e;
+    --error: #b42336;
+
+    --desactivado: #e2e8f0;
+    --sombra: 0 5px 0 rgb(24 38 56 / 4%);
+
+    color-scheme: light;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: Inter, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* NEGRO Y VERDE */
+.acceso[data-tema="oscuro"] {
+    --fondo: #101513;
+    --tarjeta: #1a211e;
+    --campo: #121916;
+    --borde: #35453d;
+
+    --texto: #edf5f0;
+    --secundario: #a6b7ad;
+
+    --principal: #66d9a0;
+    --principal-hover: #85e5b5;
+    --texto-boton: #102018;
+
+    --correcto: #75d6a4;
+    --error: #ff9aa7;
+
+    --desactivado: #35453d;
+    --sombra: 0 5px 0 rgb(0 0 0 / 10%);
+
+    color-scheme: dark;
+}
+
+.acceso,
+.acceso *,
+.acceso *::before,
+.acceso *::after {
+    box-sizing: border-box;
+}
+
+.acceso button,
+.acceso input {
+    font: inherit;
+}
+
+.acceso button {
+    cursor: pointer;
+}
+
+.acceso button:disabled {
+    cursor: not-allowed;
+}
+
+.acceso button:focus-visible,
+.acceso input:focus-visible {
+    outline: 3px solid var(--principal);
+    outline-offset: 3px;
+}
+
+.acceso svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* CABECERA */
+
+.acceso-cabecera {
+    width: 100%;
+    padding: 22px 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.acceso-marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--texto);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.acceso-marca svg {
+    color: var(--principal);
+}
+
+.acceso-tema {
+    min-height: 44px;
+    padding: 9px 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--tarjeta);
+    color: var(--texto);
+
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+.acceso-tema svg {
+    color: var(--principal);
+}
+
+.acceso-tema:hover {
+    border-color: var(--principal);
+}
+
+/* ZONA CENTRAL */
+
+.acceso-contenido {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+
+    display: grid;
+    place-items: center;
+
+    padding: 32px 20px 64px;
+}
+
+/* Pistas decorativas laterales */
+
+.acceso-contenido::before,
+.acceso-contenido::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+
+    width: 124px;
+    height: 284px;
+
+    border: 2px solid var(--principal);
+    border-radius: 3px;
+
+    opacity: 0.45;
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    /* Relleno suave: azul en claro y verde en oscuro. */
+    background-color: color-mix(in srgb,
+            var(--principal) 18%,
+            var(--fondo));
+
+    /* Líneas de ataque y red central. */
+    background-image:
+        linear-gradient(var(--principal), var(--principal)),
+        linear-gradient(var(--principal), var(--principal)),
+        linear-gradient(var(--principal), var(--principal));
+
+    background-position:
+        center 33.333%,
+        center 50%,
+        center 66.666%;
+
+    background-size:
+        100% 1px,
+        100% 2px,
+        100% 1px;
+
+    background-repeat: no-repeat;
+}
+
+.acceso-contenido::before {
+    right: calc(50% + 268px);
+}
+
+.acceso-contenido::after {
+    left: calc(50% + 268px);
+}
+
+/* TARJETA */
+
+.acceso-tarjeta {
+    width: 100%;
+    max-width: 432px;
+    min-width: 0;
+    padding: 32px;
+
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    background: var(--tarjeta);
+    box-shadow: var(--sombra);
+}
+
+.acceso-antetitulo {
+    margin: 0 0 14px;
+
+    color: var(--principal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+}
+
+.acceso-tarjeta h1 {
+    margin: 0 0 10px;
+
+    color: var(--texto);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+.acceso-descripcion {
+    margin: 0 0 28px;
+
+    color: var(--secundario);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* FORMULARIO */
+
+.acceso-formulario {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    display: grid;
+    gap: 20px;
+}
+
+.acceso-campo {
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.acceso-campo>label {
+    margin: 0;
+
+    color: var(--texto);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.acceso-campo input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 11px 13px;
+
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+
+    background: var(--campo);
+    color: var(--texto);
+    caret-color: var(--principal);
+
+    /* Evita el zoom automático al escribir en móviles. */
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.acceso-campo input::placeholder {
+    color: var(--secundario);
+    opacity: 1;
+}
+
+.acceso-campo input:focus {
+    border-color: var(--principal);
+}
+
+.acceso-campo input.es-correcto {
+    border-color: var(--correcto);
+}
+
+.acceso-campo input.es-error {
+    border-color: var(--error);
+}
+
+.acceso-campo input:disabled {
+    opacity: 0.7;
+}
+
+/* CONTRASEÑAS */
+
+.acceso-password {
+    position: relative;
+}
+
+.acceso-password input {
+    padding-right: 50px;
+}
+
+.acceso-ojo {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--secundario);
+}
+
+.acceso-ojo:hover {
+    color: var(--principal);
+}
+
+/* VALIDACIONES */
+
+.acceso-ayuda {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.acceso-campo>.acceso-ayuda {
+    margin-top: 0;
+}
+
+.acceso-ayuda:empty {
+    display: none;
+}
+
+.acceso-ayuda.es-correcto {
+    color: var(--correcto);
+}
+
+.acceso-ayuda.es-error {
+    color: var(--error);
+}
+
+.acceso-requisitos {
+    margin-top: 12px;
+    color: var(--secundario);
+    font-size: 12px;
+}
+
+.acceso-requisitos p {
+    margin: 0 0 8px;
+}
+
+.acceso-requisitos ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.acceso-requisitos li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.acceso-requisitos li.cumplido {
+    color: var(--correcto);
+}
+
+/* RECORDARME Y RECUPERACIÓN */
+
+.acceso-opciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.acceso-recordar {
+    min-height: 44px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--secundario);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.acceso-recordar input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--principal);
+}
+
+.acceso-enlace {
+    min-height: 44px;
+    padding: 6px 0;
+
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--principal);
+
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-align: inherit;
+}
+
+.acceso-enlace:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.acceso-boton {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--principal);
+    color: var(--texto-boton);
+
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.4;
+}
+
+.acceso-boton:hover:not(:disabled) {
+    background: var(--principal-hover);
+}
+
+.acceso-boton:disabled {
+    background: var(--desactivado);
+    color: var(--secundario);
+}
+
+.acceso-aviso {
+    margin: 0;
+    padding: 12px;
+
+    border: 1px solid currentColor;
+    border-radius: 8px;
+
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.acceso-aviso.error {
+    color: var(--error);
+}
+
+.acceso-aviso.correcto {
+    color: var(--correcto);
+}
+
+/* CAMBIO ENTRE LOGIN Y REGISTRO */
+
+.acceso-cambio {
+    margin-top: 24px;
+    padding-top: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 7px;
+
+    border-top: 1px solid var(--borde);
+    color: var(--secundario);
+    font-size: 13px;
+}
+
+.acceso-cambio .acceso-enlace {
+    font-size: 13px !important;
+}
+
+/* TEXTO PARA LECTORES DE PANTALLA */
+
+.acceso-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* TABLETS */
+
+@media (max-width: 900px) {
+
+    .acceso-contenido::before,
+    .acceso-contenido::after {
+        display: none;
+    }
+
+    .acceso-cabecera {
+        padding: 20px 24px;
+    }
+}
+
+/* MÓVILES */
+
+@media (max-width: 540px) {
+    .acceso-cabecera {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .acceso-marca {
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .acceso-marca svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .acceso-contenido {
+        padding: 20px 16px 32px;
+    }
+
+    .acceso-tarjeta {
+        padding: 28px 22px;
+        border-radius: 16px;
+    }
+
+    .acceso-tarjeta h1 {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 420px) {
+    .acceso-tema {
+        width: 44px;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .acceso-tema span {
+        display: none;
+    }
+
+    .acceso-requisitos ul {
+        grid-template-columns: 1fr;
+    }
+
+    .acceso-opciones {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .acceso,
+    .acceso-tarjeta,
+    .acceso-tema,
+    .acceso-boton {
+        transition:
+            background-color 180ms ease,
+            color 180ms ease,
+            border-color 180ms ease;
+    }
+}
+
+/* Fondo de dibujos de voleibol */
+.acceso {
+    position: relative;
+    isolation: isolate;
+}
+
+.acceso::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-color: var(--principal);
+    opacity: 0.12;
+
+    -webkit-mask-image: url("/fondo-voley.png");
+    mask-image: url("/fondo-voley.png");
+
+    -webkit-mask-mode: alpha;
+    mask-mode: alpha;
+
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+
+    -webkit-mask-size: 650px 650px;
+    mask-size: 650px 650px;
+}
+
+/* Un poco más visible sobre el fondo oscuro */
+.acceso[data-tema="oscuro"]::before {
+    opacity: 0.15;
+}
+
+/* El formulario conserva su fondo sólido */
+.acceso-tarjeta {
+    background: var(--tarjeta);
+}
+
+/* Dibujos algo más pequeños en móvil */
+@media (max-width: 540px) {
+    .acceso::before {
+        -webkit-mask-size: 480px 480px;
+        mask-size: 480px 480px;
+    }
+}

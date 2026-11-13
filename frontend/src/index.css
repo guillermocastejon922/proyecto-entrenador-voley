@@ -1,0 +1,46 @@
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: #f4f6f8;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.ejercicio-desplegable summary {
+  cursor: pointer;
+}
+
+.ejercicio-desplegable summary::marker {
+  color: #0d6efd;
+}
+
+.ejercicio-desplegable summary:hover {
+  background-color: #f0f5ff;
+}
+
+.ejercicio-desplegable summary:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 3px;
+}
+
+.ejercicio-resumen {
+  display: inline-flex;
+  width: calc(100% - 1.5rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  vertical-align: middle;
+}
+
+.ejercicio-descripcion {
+  white-space: pre-line;
+}
+
+@media (max-width: 575px) {
+  .ejercicio-resumen {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

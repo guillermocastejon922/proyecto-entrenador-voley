@@ -11,9 +11,6 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Objects;
 
-import com.volleycoach.modelo.dao.EjercicioDAO;
-import com.volleycoach.modelo.dao.AccesoDatosException;
-
 public class EjercicioDAOImpl implements EjercicioDAO {
 
     private static final String COLUMNAS = "id, titulo, descripcion, tipo, "

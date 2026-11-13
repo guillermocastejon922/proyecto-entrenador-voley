@@ -44,7 +44,7 @@ indicada para las operaciones que modifican datos.
 
 ## 4. Registro
 
-POST /api/auth/registro
+| POST | /api/auth/registro | 201 | Implementado y probado |
 
 Content-Type: application/json
 
@@ -82,8 +82,17 @@ Respuesta prevista: HTTP 201.
 
 El registro no inicia sesión automáticamente.
 
-La implementación del endpoint está pendiente
-de la integración con el DAO de entrenadores.
+El registro está implementado y conectado a MySQL
+mediante AuthService y EntrenadorDAO.
+
+El nombre se almacena sin espacios en los extremos.
+El correo se normaliza mediante trim() y
+toLowerCase(Locale.ROOT).
+
+La contraseña se almacena exclusivamente como hash BCrypt.
+
+El registro requiere un token CSRF válido y no inicia
+sesión automáticamente.
 
 ## 5. Login
 
@@ -151,10 +160,8 @@ Códigos implementados:
 - 401: NO_AUTENTICADO.
 - 401: CREDENCIALES_INVALIDAS.
 - 403: ACCESO_DENEGADO.
-- 500: ERROR_INTERNO en errores internos de autenticación.
-
-El registro utilizará también un error HTTP 409
-si el correo ya está registrado.
+- 409: EMAIL_DUPLICADO.
+- 500: ERROR_INTERNO en errores de acceso a datos.
 Este comportamiento todavía está pendiente.
 
 ## 9. Integración con React
@@ -223,7 +230,7 @@ son específicos de cada equipo.
 
 Fecha: 13/11/2026.
 
-71 pruebas automáticas superadas en el backend,
+77 pruebas automáticas superadas en el backend,
 incluidas las 7 pruebas de persistencia con MySQL.
 
 Comprobaciones realizadas:
@@ -239,13 +246,19 @@ Comprobaciones realizadas:
 - Validaciones del DTO de registro.
 - Límite de BCrypt en bytes.
 - Rechazo de contraseñas demasiado largas en login.
+- Registro real de entrenadores en MySQL.
+- Normalización del correo electrónico.
+- Almacenamiento seguro mediante BCrypt.
+- Gestión de correos duplicados.
+- Validación del registro y protección CSRF.
+- Gestión de errores de acceso a datos.
+- Ausencia de contraseñas y hashes en las respuestas.
+- El registro no inicia sesión automáticamente.
 
 ## 13. Trabajo pendiente
 
-- Implementar el endpoint real de registro.
-- Integrar el DAO de entrenadores.
-- Gestionar correos duplicados y normalización.
 - Autenticar usuarios almacenados en MySQL.
+- Aplicar la normalización del correo al login.
 - Comprobar permisos sobre recursos reales.
 - Realizar pruebas conjuntas con React.
 - Configurar HTTPS y cookies seguras en producción.

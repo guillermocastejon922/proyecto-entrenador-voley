@@ -1,4 +1,3 @@
-
 package com.volleycoach.dto;
 
 import com.volleycoach.validaciones.PasswordBCrypt;
@@ -6,6 +5,7 @@ import com.volleycoach.validaciones.PasswordBCrypt;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public class RegistroEntrenadorDTO {
 
@@ -22,13 +22,18 @@ public class RegistroEntrenadorDTO {
 
     // Contraseña original recibida desde React.
     @NotBlank(message = "La contrasena es obligatoria.")
-    @Size(
-        min = 8,
-        max = 72,
-        message = "La contrasena debe tener entre 8 y 72 caracteres."
-    )
 
-    // Nuestra nueva validación personalizada.
+    // La contraseña debe tener al menos 9 caracteres.
+    @Size(min = 9, max = 72, message = "La contrasena debe tener entre 9 y 72 caracteres.")
+
+    // Comprobamos que contiene al menos una mayúscula,
+    // una minúscula y un número.
+    // Los caracteres especiales están permitidos,
+    // pero no son obligatorios.
+    @Pattern(regexp = "(?s)^(?=.*\\p{Lu})(?=.*\\p{Ll})(?=.*[0-9]).*$", message = "La contrasena debe incluir una mayuscula, una minuscula y un numero.")
+
+    // Validación personalizada que comprueba
+    // el límite de 72 bytes en UTF-8 de BCrypt.
     @PasswordBCrypt
     private String password;
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./Acceso.css";
+import BotonTema from "../componentes/BotonTema";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -280,23 +281,15 @@ export default function Acceso({
                     <span>VolleyCoach</span>
                 </div>
 
-                <button
-                    type="button"
-                    className="acceso-tema"
-                    onClick={() =>
+                <BotonTema
+                    tema={tema}
+                    onCambiarTema={() =>
                         setTema((actual) =>
                             actual === "claro" ? "oscuro" : "claro"
                         )
                     }
-                    aria-label={`Cambiar a modo ${tema === "claro" ? "oscuro" : "claro"
-                        }`}
-                >
-                    <Icono tipo={tema === "claro" ? "luna" : "sol"} />
-
-                    <span>
-                        Cambiar a {tema === "claro" ? "oscuro" : "claro"}
-                    </span>
-                </button>
+                    className="acceso-tema"
+                />
             </header>
 
             <main className="acceso-contenido">

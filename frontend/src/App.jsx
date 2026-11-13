@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
+import Entrenamientos from "./paginas/Entrenamientos";
 
 function leerTema() {
   try {
@@ -15,6 +16,7 @@ function leerTema() {
 export default function App() {
   const [pantalla, setPantalla] = useState("acceso");
   const [tema, setTema] = useState(leerTema);
+  const [entrenamientos, setEntrenamientos] = useState([]);
 
   function abrirBiblioteca() {
     // Recoge el tema que se haya elegido en la pantalla de acceso.
@@ -31,6 +33,21 @@ export default function App() {
     } catch {
       // La interfaz sigue funcionando sin almacenamiento.
     }
+  }
+
+  if (pantalla === "entrenamientos") {
+    return (
+      <Entrenamientos
+        tema={tema}
+        entrenamientos={entrenamientos}
+        onCrearEntrenamiento={(nuevo) => {
+          setEntrenamientos((anteriores) => [...anteriores, nuevo]);
+        }}
+        onCambiarTema={cambiarTema}
+        onAbrirBiblioteca={() => setPantalla("biblioteca")}
+        onVolver={() => setPantalla("acceso")}
+      />
+    );
   }
 
   if (pantalla === "biblioteca") {
@@ -64,6 +81,16 @@ export default function App() {
           onClick={abrirBiblioteca}
         >
           Abrir biblioteca de prueba
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline-dark"
+          onClick={() => {
+            setTema(leerTema());
+            setPantalla("entrenamientos");
+          }}
+        >
+          Abrir entrenamientos de prueba
         </button>
       </div>
       <Acceso />

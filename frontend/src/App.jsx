@@ -2,6 +2,7 @@ import { useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
 import Entrenamientos from "./paginas/Entrenamientos";
+import { ejerciciosPrueba } from "./datos/ejerciciosPrueba";
 
 function leerTema() {
   try {
@@ -17,6 +18,9 @@ export default function App() {
   const [pantalla, setPantalla] = useState("acceso");
   const [tema, setTema] = useState(leerTema);
   const [entrenamientos, setEntrenamientos] = useState([]);
+  const [ejercicios, setEjercicios] = useState(() =>
+    structuredClone(ejerciciosPrueba)
+  );
 
   function abrirBiblioteca() {
     // Recoge el tema que se haya elegido en la pantalla de acceso.
@@ -46,6 +50,16 @@ export default function App() {
         onCambiarTema={cambiarTema}
         onAbrirBiblioteca={() => setPantalla("biblioteca")}
         onVolver={() => setPantalla("acceso")}
+        ejerciciosBiblioteca={ejercicios}
+        onActualizarEntrenamiento={(id, actualizar) => {
+          setEntrenamientos((anteriores) =>
+            anteriores.map((entrenamiento) =>
+              entrenamiento.id === id
+                ? actualizar(entrenamiento)
+                : entrenamiento
+            )
+          );
+        }}
       />
     );
   }
@@ -54,6 +68,8 @@ export default function App() {
     return (
       <BibliotecaEjercicios
         tema={tema}
+        ejercicios={ejercicios}
+        setEjercicios={setEjercicios}
         onCambiarTema={cambiarTema}
         onVolver={() => setPantalla("acceso")}
       />

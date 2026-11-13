@@ -104,3 +104,19 @@ export async function confirmarDescarte() {
 
     return resultado.isConfirmed;
 }
+
+export async function confirmarQuitarDeSesion(titulo) {
+    const resultado = await Swal.fire({
+        ...configurarAlerta(),
+        icon: "warning",
+        titleText: "¿Quitar de la sesión?",
+        text: `Se quitará «${titulo}» de este entrenamiento. El ejercicio de Biblioteca no se eliminará.`,
+        showCancelButton: true,
+        confirmButtonText: "Sí, quitar",
+        cancelButtonText: "Cancelar",
+        reverseButtons: true,
+        focusCancel: true,
+    });
+
+    return resultado.isConfirmed;
+}

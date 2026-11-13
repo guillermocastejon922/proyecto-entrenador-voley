@@ -5,6 +5,7 @@ import DetalleEntrenamiento from "./DetalleEntrenamiento";
 import "./BibliotecaEjercicios.css";
 import "./Entrenamientos.css";
 import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntrenamiento";
+import Marca from "../componentes/Marca";
 
 export default function Entrenamientos({
     tema,
@@ -13,6 +14,8 @@ export default function Entrenamientos({
     onCambiarTema,
     onAbrirBiblioteca,
     onVolver,
+    ejerciciosBiblioteca,
+    onActualizarEntrenamiento,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
@@ -33,7 +36,7 @@ export default function Entrenamientos({
     return (
         <div className="biblioteca entrenamientos" data-tema={tema}>
             <header className="bv-cabecera">
-                <span className="bv-marca">VolleyCoach</span>
+                <Marca tema={tema} className="bv-marca" />
 
                 <nav className="bv-acciones" aria-label="Navegación principal">
                     <button
@@ -77,6 +80,10 @@ export default function Entrenamientos({
                 {seleccionado ? (
                     <DetalleEntrenamiento
                         entrenamiento={seleccionado}
+                        ejerciciosBiblioteca={ejerciciosBiblioteca}
+                        onActualizar={(actualizar) =>
+                            onActualizarEntrenamiento(seleccionado.id, actualizar)
+                        }
                         onVolver={() => setEntrenamientoId(null)}
                     />
                 ) : mostrarOpciones ? (

@@ -200,3 +200,89 @@
         text-align: left;
     }
 }
+
+.sesion-selector-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sesion-selector-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--bv-borde);
+}
+
+.sesion-selector-fila>div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sesion-selector-fila h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sesion-selector-fila p {
+    margin: 0;
+}
+
+.sesion-selector-fila>button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .sesion-selector-fila {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+.sesion-ejercicio-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--bv-borde);
+}
+
+.sesion-ejercicio-controles .sesion-duracion {
+    width: 240px;
+    max-width: 100%;
+    margin: 0;
+}
+
+.sesion-duracion input {
+    max-width: 110px;
+}
+
+.sesion-duracion small {
+    display: block;
+    margin-top: 6px;
+}
+
+.entrenamientos .sesion-quitar {
+    color: var(--bv-error);
+}
+
+@media (max-width: 640px) {
+    .sesion-ejercicio-controles {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .sesion-ejercicio-controles .bv-acciones {
+        width: 100%;
+    }
+
+    .sesion-ejercicio-controles .bv-acciones>button {
+        flex: 1;
+    }
+}

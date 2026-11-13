@@ -1,5 +1,36 @@
 # Persistencia JDBC: primera implementación
 
+## Actualización del 13/11/2026
+
+Se ha integrado la capa de persistencia JDBC con el backend de VolleyCoach.
+
+### Cambios realizados
+
+- Corrección de los paquetes e imports de las clases DAO.
+- Incorporación del conector MySQL al pom.xml.
+- Validación del esquema SQL con MySQL Server 8.0.46.
+- Creación de la base de datos independiente volleycoach_test.
+- Configuración de un usuario exclusivo para las pruebas mediante variables de entorno.
+- Revisión de las implementaciones DAO.
+
+### Resultado de las pruebas
+
+- Total: 66 pruebas.
+- Superadas: 66.
+- Fallos: 0.
+- Errores: 0.
+- Omitidas: 0.
+
+Las siete pruebas de persistencia contra MySQL real se han ejecutado correctamente.
+
+### Próximos pasos
+
+- Definir e insertar el catálogo oficial de materiales.
+- Conectar los DAO con los servicios de Spring Boot.
+- Integrar la autenticación con la persistencia de entrenadores.
+- Conectar el CRUD de ejercicios con MySQL.
+- Desarrollar las tablas y operaciones de equipos, categorías y sesiones.
+
 Estado: 12/11/2026, rama `ivan`. Las firmas propuestas de `CODEX_AD.md` se han implementado como base de trabajo; siguen pendientes de revisión con Guille. No se han fusionado ramas ni conectado los servicios HTTP.
 
 ## Clases

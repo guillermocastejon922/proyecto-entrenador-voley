@@ -4,6 +4,7 @@ import BotonTema from "../componentes/BotonTema";
 import DetalleEntrenamiento from "./DetalleEntrenamiento";
 import "./BibliotecaEjercicios.css";
 import "./Entrenamientos.css";
+import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntrenamiento";
 
 export default function Entrenamientos({
     tema,
@@ -14,6 +15,7 @@ export default function Entrenamientos({
     onVolver,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [mostrarOpciones, setMostrarOpciones] = useState(false);
     const [entrenamientoId, setEntrenamientoId] = useState(null);
 
     const seleccionado = entrenamientos.find(
@@ -46,7 +48,10 @@ export default function Entrenamientos({
                         type="button"
                         className="bv-boton"
                         aria-current="page"
-                        onClick={() => setEntrenamientoId(null)}
+                        onClick={() => {
+                            setEntrenamientoId(null);
+                            setMostrarOpciones(false);
+                        }}
                     >
                         Entrenamientos
                     </button>
@@ -74,6 +79,14 @@ export default function Entrenamientos({
                         entrenamiento={seleccionado}
                         onVolver={() => setEntrenamientoId(null)}
                     />
+                ) : mostrarOpciones ? (
+                    <SelectorCreacionEntrenamiento
+                        onCrearManual={() => {
+                            setMostrarOpciones(false);
+                            setMostrarFormulario(true);
+                        }}
+                        onVolver={() => setMostrarOpciones(false)}
+                    />
                 ) : (
                     <>
                         <header className="bv-presentacion">
@@ -93,7 +106,7 @@ export default function Entrenamientos({
                                 <button
                                     type="button"
                                     className="bv-boton"
-                                    onClick={() => setMostrarFormulario(true)}
+                                    onClick={() => setMostrarOpciones(true)}
                                 >
                                     + Nuevo entrenamiento
                                 </button>

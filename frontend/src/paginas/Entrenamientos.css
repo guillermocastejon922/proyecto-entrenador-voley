@@ -127,3 +127,76 @@
         width: 100%;
     }
 }
+
+.sesion-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.sesion-selector-presentacion,
+.sesion-selector-nota {
+    text-align: center;
+}
+
+.sesion-selector-presentacion p,
+.sesion-selector-nota {
+    margin-bottom: 0;
+}
+
+.sesion-opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.entrenamientos .sesion-opcion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sesion-opcion h2,
+.sesion-opcion p,
+.sesion-opcion ul {
+    margin: 0;
+}
+
+.sesion-opcion-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.sesion-opcion ul {
+    padding-left: 22px;
+}
+
+.sesion-opcion li+li {
+    margin-top: 8px;
+}
+
+.sesion-opcion>.bv-boton {
+    width: 100%;
+    margin-top: auto;
+}
+
+.sesion-opcion-nota {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    .sesion-opciones {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .sesion-selector-presentacion,
+    .sesion-selector-nota {
+        text-align: left;
+    }
+}

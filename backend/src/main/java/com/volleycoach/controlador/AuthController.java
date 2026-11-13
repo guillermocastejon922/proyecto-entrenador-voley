@@ -12,10 +12,27 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.volleycoach.dto.RegistroEntrenadorDTO;
+import com.volleycoach.modelo.beans.Entrenador;
+import com.volleycoach.modelo.procesos.AuthService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+    // Servicio encargado de gestionar la autenticación.
+    private final AuthService authService;
+
+    // Spring inyectará automáticamente nuestro servicio.
+    public AuthController(AuthService authService) {
+
+        this.authService = authService;
+    }
 
     // ENDPOINT 1: Obtener el token CSRF.
     @GetMapping("/csrf")
@@ -55,5 +72,25 @@ public class AuthController {
         // Devolvemos exclusivamente los datos públicos.
         // Nunca devolvemos la contraseña ni su hash.
         return ResponseEntity.ok(entrenador.datosPublicos());
+    }
+
+    // ENDPOINT 3: Registrar un nuevo entrenador.
+    @PostMapping("/registro")
+    public ResponseEntity<Map<String, Object>> registrar(
+            @Valid @RequestBody RegistroEntrenadorDTO datos) {
+
+        // Registramos el entrenador mediante el servicio.
+        Entrenador entrenador = authService.registrar(datos);
+
+        // Construimos una respuesta con los datos públicos.
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+
+        respuesta.put("id", entrenador.getId());
+        respuesta.put("nombre", entrenador.getNombre());
+        respuesta.put("email", entrenador.getEmail());
+
+        // Devolvemos HTTP 201: recurso creado correctamente.
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(respuesta);
     }
 }

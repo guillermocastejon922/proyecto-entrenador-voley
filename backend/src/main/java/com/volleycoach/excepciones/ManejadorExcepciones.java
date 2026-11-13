@@ -11,6 +11,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.volleycoach.modelo.dao.EmailDuplicadoException;
+import com.volleycoach.modelo.dao.AccesoDatosException;
+
 @RestControllerAdvice
 public class ManejadorExcepciones {
 
@@ -27,15 +30,14 @@ public class ManejadorExcepciones {
 
             errores.putIfAbsent(
                     error.getField(),
-                    error.getDefaultMessage()
-            );
+                    error.getDefaultMessage());
         }
 
         // Construimos la respuesta acordada.
         Map<String, Object> respuesta = new LinkedHashMap<>();
 
         respuesta.put("codigo", "DATOS_INVALIDOS");
-        respuesta.put("mensaje", "Revisa los datos del ejercicio.");
+        respuesta.put("mensaje", "Revisa los datos enviados.");
         respuesta.put("errores", errores);
 
         return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
@@ -67,15 +69,47 @@ public class ManejadorExcepciones {
         // No mostramos detalles técnicos internos de Spring.
         errores.put(
                 "json",
-                "El contenido enviado no tiene un formato JSON válido."
-        );
+                "El contenido enviado no tiene un formato JSON válido.");
 
         Map<String, Object> respuesta = new LinkedHashMap<>();
 
         respuesta.put("codigo", "DATOS_INVALIDOS");
-        respuesta.put("mensaje", "Revisa los datos del ejercicio.");
+        respuesta.put("mensaje", "Revisa los datos enviados.");
         respuesta.put("errores", errores);
 
         return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
+    }
+
+    // CASO 4: El correo electrónico ya está registrado.
+    @ExceptionHandler(EmailDuplicadoException.class)
+    public ResponseEntity<Map<String, Object>> manejarEmailDuplicado(
+            EmailDuplicadoException excepcion) {
+
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+
+        respuesta.put("codigo", "EMAIL_DUPLICADO");
+        respuesta.put("mensaje", "El correo ya está registrado.");
+        respuesta.put("errores", Map.of(
+                "email", "Ya existe una cuenta con este correo."));
+
+        // HTTP 409: conflicto con un recurso existente.
+        return new ResponseEntity<>(respuesta, HttpStatus.CONFLICT);
+    }
+
+    // CASO 5: Error interno de acceso a la base de datos.
+    @ExceptionHandler(AccesoDatosException.class)
+    public ResponseEntity<Map<String, Object>> manejarAccesoDatos(
+            AccesoDatosException excepcion) {
+
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+
+        respuesta.put("codigo", "ERROR_INTERNO");
+        respuesta.put("mensaje",
+                "No se pudo completar la operación.");
+        respuesta.put("errores", Map.of());
+
+        // No devolvemos información interna de MySQL al cliente.
+        return new ResponseEntity<>(
+                respuesta, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

@@ -1,11 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import SelectorEjercicios from "../componentes/SelectorEjercicios";
+import { confirmarQuitarDeSesion } from "../servicios/alertas";
 
 export default function DetalleEntrenamiento({
     entrenamiento,
+    ejerciciosBiblioteca = [],
+    onActualizar,
     onVolver,
 }) {
     const tituloRef = useRef(null);
     const ejercicios = entrenamiento.ejercicios ?? [];
+    const [mostrarSelector, setMostrarSelector] = useState(false);
 
     const duracionTotal = ejercicios.reduce(
         (total, ejercicio) =>
@@ -16,6 +21,59 @@ export default function DetalleEntrenamiento({
     useEffect(() => {
         tituloRef.current?.focus();
     }, [entrenamiento.id]);
+
+    function anadirEjercicio(ejercicio) {
+        const copia = {
+            ...structuredClone(ejercicio),
+            id: crypto.randomUUID(),
+            ejercicioOrigenId: ejercicio.id,
+        };
+
+        onActualizar((actual) => ({
+            ...actual,
+            ejercicios: [...actual.ejercicios, copia],
+        }));
+    }
+
+    function moverEjercicio(id, desplazamiento) {
+        onActualizar((actual) => {
+            const lista = [...actual.ejercicios];
+            const origen = lista.findIndex((ejercicio) => ejercicio.id === id);
+            const destino = origen + desplazamiento;
+
+            if (origen < 0 || destino < 0 || destino >= lista.length) {
+                return actual;
+            }
+
+            [lista[origen], lista[destino]] = [lista[destino], lista[origen]];
+
+            return { ...actual, ejercicios: lista };
+        });
+    }
+
+    function cambiarDuracion(id, minutos) {
+        onActualizar((actual) => ({
+            ...actual,
+            ejercicios: actual.ejercicios.map((ejercicio) =>
+                ejercicio.id === id
+                    ? { ...ejercicio, duracionMinutos: minutos }
+                    : ejercicio
+            ),
+        }));
+    }
+
+    async function quitarEjercicio(ejercicio) {
+        const confirmado = await confirmarQuitarDeSesion(ejercicio.titulo);
+
+        if (!confirmado) return;
+
+        onActualizar((actual) => ({
+            ...actual,
+            ejercicios: actual.ejercicios.filter(
+                (elemento) => elemento.id !== ejercicio.id
+            ),
+        }));
+    }
 
     return (
         <div className="entrenamiento-detalle">
@@ -62,17 +120,38 @@ export default function DetalleEntrenamiento({
             </section>
 
             <section aria-labelledby="titulo-ejercicios-sesion">
-                <h2 id="titulo-ejercicios-sesion" className="mb-3">
-                    Ejercicios del entrenamiento
-                </h2>
+                <div className="bv-fila mb-3">
+                    <h2 id="titulo-ejercicios-sesion">
+                        Ejercicios del entrenamiento
+                    </h2>
+
+                    {!mostrarSelector && (
+                        <button
+                            type="button"
+                            className="bv-boton"
+                            onClick={() => setMostrarSelector(true)}
+                        >
+                            + Añadir desde Biblioteca
+                        </button>
+                    )}
+                </div>
+
+                {mostrarSelector && (
+                    <div className="mb-4">
+                        <SelectorEjercicios
+                            ejercicios={ejerciciosBiblioteca}
+                            onAnadir={anadirEjercicio}
+                            onCerrar={() => setMostrarSelector(false)}
+                        />
+                    </div>
+                )}
 
                 {ejercicios.length === 0 ? (
                     <div className="bv-panel bv-vacio">
                         <h3 className="h5">Esta sesión todavía no tiene ejercicios</h3>
 
                         <p className="bv-secundario mt-3 mb-0">
-                            El siguiente paso será incorporar ejercicios de la biblioteca,
-                            ordenar la sesión y ajustar sus tiempos.
+                            Pulsa «Añadir desde Biblioteca» para elegir los ejercicios de esta sesión.
                         </p>
                     </div>
                 ) : (
@@ -98,6 +177,82 @@ export default function DetalleEntrenamiento({
                                     <p className="entrenamiento-texto mt-3 mb-0">
                                         {ejercicio.descripcion || "Sin descripción."}
                                     </p>
+                                    <div className="sesion-ejercicio-controles">
+                                        <div className="bv-campo sesion-duracion">
+                                            <label htmlFor={`minutos-${ejercicio.id}`}>Minutos</label>
+
+                                            <input
+                                                key={`${ejercicio.id}-${ejercicio.duracionMinutos}`}
+                                                id={`minutos-${ejercicio.id}`}
+                                                type="number"
+                                                min="1"
+                                                step="1"
+                                                required
+                                                defaultValue={ejercicio.duracionMinutos}
+                                                onBlur={(evento) => {
+                                                    const campo = evento.currentTarget;
+                                                    const minutos = Number(campo.value);
+
+                                                    if (
+                                                        campo.value.trim() === "" ||
+                                                        !Number.isSafeInteger(minutos) ||
+                                                        minutos <= 0
+                                                    ) {
+                                                        campo.value = String(ejercicio.duracionMinutos);
+                                                        return;
+                                                    }
+
+                                                    cambiarDuracion(ejercicio.id, minutos);
+                                                }}
+                                                onKeyDown={(evento) => {
+                                                    if (evento.key === "Enter") {
+                                                        evento.preventDefault();
+                                                        evento.currentTarget.blur();
+                                                    }
+                                                }}
+                                                aria-describedby={`ayuda-minutos-${ejercicio.id}`}
+                                            />
+
+                                            <small
+                                                id={`ayuda-minutos-${ejercicio.id}`}
+                                                className="bv-secundario"
+                                            >
+                                                Enter o salir del campo para aplicar. Solo enteros positivos;
+                                                un valor inválido restaura el anterior.
+                                            </small>
+                                        </div>
+
+                                        <div className="bv-acciones">
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario"
+                                                disabled={indice === 0}
+                                                onClick={() => moverEjercicio(ejercicio.id, -1)}
+                                                aria-label={`Subir ${ejercicio.titulo}`}
+                                            >
+                                                Subir
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario"
+                                                disabled={indice === ejercicios.length - 1}
+                                                onClick={() => moverEjercicio(ejercicio.id, 1)}
+                                                aria-label={`Bajar ${ejercicio.titulo}`}
+                                            >
+                                                Bajar
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario sesion-quitar"
+                                                onClick={() => quitarEjercicio(ejercicio)}
+                                                aria-label={`Quitar ${ejercicio.titulo} de la sesión`}
+                                            >
+                                                Quitar
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </li>
                         ))}

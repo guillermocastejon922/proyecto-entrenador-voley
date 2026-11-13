@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./Acceso.css";
 import BotonTema from "../componentes/BotonTema";
+import Marca from "../componentes/Marca";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -287,10 +288,7 @@ export default function Acceso({
     return (
         <div className="acceso" data-tema={tema}>
             <header className="acceso-cabecera">
-                <div className="acceso-marca">
-                    <Icono tipo="balon" width="32" height="32" />
-                    <span>VolleyCoach</span>
-                </div>
+                <Marca tema={tema} className="acceso-marca" />
 
                 <BotonTema
                     tema={tema}

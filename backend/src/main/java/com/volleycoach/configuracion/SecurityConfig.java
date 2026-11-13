@@ -17,9 +17,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import com.volleycoach.modelo.dao.EntrenadorDAO;
+import com.volleycoach.seguridad.EntrenadorDetailsService;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,195 +28,185 @@ import tools.jackson.databind.json.JsonMapper;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // Configuracion principal de seguridad.
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JsonMapper jsonMapper) throws Exception {
+        // Configuracion principal de seguridad.
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        JsonMapper jsonMapper) throws Exception {
 
-        http
+                http
 
-            // Permitimos la comunicacion con React.
-            .cors(Customizer.withDefaults())
+                                // Permitimos la comunicacion con React.
+                                .cors(Customizer.withDefaults())
 
-            // Configuramos los permisos de las rutas.
-            .authorizeHttpRequests(autorizacion -> autorizacion
+                                // Configuramos los permisos de las rutas.
+                                .authorizeHttpRequests(autorizacion -> autorizacion
 
-                // Obtener el token CSRF es publico.
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/auth/csrf"
-                ).permitAll()
+                                                // Obtener el token CSRF es publico.
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/auth/csrf")
+                                                .permitAll()
 
-                // Permitimos intentar iniciar sesion.
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/login"
-                ).permitAll()
+                                                // Permitimos el registro y el inicio de sesión
+                                                // sin necesidad de estar autenticado.
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/auth/login",
+                                                                "/api/auth/registro")
+                                                .permitAll()
 
-                // Las demas rutas requieren autenticacion.
-                .anyRequest().authenticated()
-            )
+                                                // Las demas rutas requieren autenticacion.
+                                                .anyRequest().authenticated())
 
-            // Configuramos el inicio de sesion.
-            .formLogin(formulario -> formulario
+                                // Configuramos el inicio de sesion.
+                                .formLogin(formulario -> formulario
 
-                .loginPage("/api/auth/login")
-                .loginProcessingUrl("/api/auth/login")
+                                                .loginPage("/api/auth/login")
+                                                .loginProcessingUrl("/api/auth/login")
 
-                // Parametros enviados desde React.
-                .usernameParameter("email")
-                .passwordParameter("password")
+                                                // Parametros enviados desde React.
+                                                .usernameParameter("email")
+                                                .passwordParameter("password")
 
-                // LOGIN CORRECTO.
-                .successHandler(
-                    (request, response, autenticacion) -> {
+                                                // LOGIN CORRECTO.
+                                                .successHandler(
+                                                                (request, response, autenticacion) -> {
 
-                        if (autenticacion.getPrincipal()
-                                instanceof EntrenadorPrincipal entrenador) {
+                                                                        if (autenticacion
+                                                                                        .getPrincipal() instanceof EntrenadorPrincipal entrenador) {
 
-                            response.setStatus(200);
-                            response.setContentType("application/json");
-                            response.setCharacterEncoding("UTF-8");
+                                                                                response.setStatus(200);
+                                                                                response.setContentType(
+                                                                                                "application/json");
+                                                                                response.setCharacterEncoding("UTF-8");
 
-                            // Devolvemos los datos publicos.
-                            response.getWriter().write(
-                                jsonMapper.writeValueAsString(
-                                    entrenador.datosPublicos()
-                                )
-                            );
+                                                                                // Devolvemos los datos publicos.
+                                                                                response.getWriter().write(
+                                                                                                jsonMapper.writeValueAsString(
+                                                                                                                entrenador.datosPublicos()));
 
-                        } else {
+                                                                        } else {
 
-                            // Invalidamos una identidad inesperada.
-                            new SecurityContextLogoutHandler()
-                                .logout(request, response, autenticacion);
+                                                                                // Invalidamos una identidad inesperada.
+                                                                                new SecurityContextLogoutHandler()
+                                                                                                .logout(request, response,
+                                                                                                                autenticacion);
 
-                            escribirError(
-                                response,
-                                500,
-                                "ERROR_INTERNO",
-                                "No se pudo identificar al entrenador."
-                            );
-                        }
-                    }
-                )
+                                                                                escribirError(
+                                                                                                response,
+                                                                                                500,
+                                                                                                "ERROR_INTERNO",
+                                                                                                "No se pudo identificar al entrenador.");
+                                                                        }
+                                                                })
 
-                // LOGIN INCORRECTO.
-                .failureHandler(
-                    (request, response, excepcion) -> {
+                                                // LOGIN INCORRECTO.
+                                                .failureHandler(
+                                                                (request, response, excepcion) -> {
 
-                        if (excepcion instanceof
-                                AuthenticationServiceException) {
+                                                                        if (excepcion instanceof AuthenticationServiceException) {
 
-                            escribirError(
-                                response,
-                                500,
-                                "ERROR_INTERNO",
-                                "No se pudo completar la autenticacion."
-                            );
+                                                                                escribirError(
+                                                                                                response,
+                                                                                                500,
+                                                                                                "ERROR_INTERNO",
+                                                                                                "No se pudo completar la autenticacion.");
 
-                        } else {
+                                                                        } else {
 
-                            escribirError(
-                                response,
-                                401,
-                                "CREDENCIALES_INVALIDAS",
-                                "Correo o contrasena incorrectos."
-                            );
-                        }
-                    }
-                )
-            )
+                                                                                escribirError(
+                                                                                                response,
+                                                                                                401,
+                                                                                                "CREDENCIALES_INVALIDAS",
+                                                                                                "Correo o contrasena incorrectos.");
+                                                                        }
+                                                                }))
 
-            // No utilizamos HTTP Basic.
-            .httpBasic(basic -> basic.disable())
+                                // No utilizamos HTTP Basic.
+                                .httpBasic(basic -> basic.disable())
 
-            // Configuramos el cierre de sesion.
-            .logout(logout -> logout
+                                // Configuramos el cierre de sesion.
+                                .logout(logout -> logout
 
-                .logoutUrl("/api/auth/logout")
+                                                .logoutUrl("/api/auth/logout")
 
-                // Eliminamos la sesion y la autenticacion.
-                .invalidateHttpSession(true)
-                .clearAuthentication(true)
+                                                // Eliminamos la sesion y la autenticacion.
+                                                .invalidateHttpSession(true)
+                                                .clearAuthentication(true)
 
-                // Eliminamos la cookie.
-                .deleteCookies("JSESSIONID")
+                                                // Eliminamos la cookie.
+                                                .deleteCookies("JSESSIONID")
 
-                // Devolvemos HTTP 204 sin contenido.
-                .logoutSuccessHandler(
-                    (request, response, autenticacion) -> {
-                        response.setStatus(204);
-                    }
-                )
-            )
+                                                // Devolvemos HTTP 204 sin contenido.
+                                                .logoutSuccessHandler(
+                                                                (request, response, autenticacion) -> {
+                                                                        response.setStatus(204);
+                                                                }))
 
-            // Personalizamos los errores de seguridad.
-            .exceptionHandling(excepciones -> excepciones
+                                // Personalizamos los errores de seguridad.
+                                .exceptionHandling(excepciones -> excepciones
 
-                .authenticationEntryPoint(
-                    (request, response, excepcion) -> {
+                                                .authenticationEntryPoint(
+                                                                (request, response, excepcion) -> {
 
-                        escribirError(
-                            response,
-                            401,
-                            "NO_AUTENTICADO",
-                            "Debes iniciar sesion."
-                        );
-                    }
-                )
+                                                                        escribirError(
+                                                                                        response,
+                                                                                        401,
+                                                                                        "NO_AUTENTICADO",
+                                                                                        "Debes iniciar sesion.");
+                                                                })
 
-                .accessDeniedHandler(
-                    (request, response, excepcion) -> {
+                                                .accessDeniedHandler(
+                                                                (request, response, excepcion) -> {
 
-                        escribirError(
-                            response,
-                            403,
-                            "ACCESO_DENEGADO",
-                            "No tienes permiso o el token CSRF no es valido."
-                        );
-                    }
-                )
-            );
+                                                                        escribirError(
+                                                                                        response,
+                                                                                        403,
+                                                                                        "ACCESO_DENEGADO",
+                                                                                        "No tienes permiso o el token CSRF no es valido.");
+                                                                }));
 
-        // Mantenemos activada la proteccion CSRF.
-        return http.build();
-    }
+                // Mantenemos activada la proteccion CSRF.
+                return http.build();
+        }
 
-    // Metodo auxiliar para devolver errores en JSON.
-    private void escribirError(
-            HttpServletResponse response,
-            int estado,
-            String codigo,
-            String mensaje) throws IOException {
+        // Metodo auxiliar para devolver errores en JSON.
+        private void escribirError(
+                        HttpServletResponse response,
+                        int estado,
+                        String codigo,
+                        String mensaje) throws IOException {
 
-        response.setStatus(estado);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
+                response.setStatus(estado);
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
 
-        String json = """
-            {
-                "codigo": "%s",
-                "mensaje": "%s",
-                "errores": {}
-            }
-            """.formatted(codigo, mensaje);
+                String json = """
+                                {
+                                    "codigo": "%s",
+                                    "mensaje": "%s",
+                                    "errores": {}
+                                }
+                                """.formatted(codigo, mensaje);
 
-        response.getWriter().write(json);
-    }
+                response.getWriter().write(json);
+        }
 
-    // Utilizamos nuestro BCrypt con validacion adicional.
-    @Bean
-    public PasswordEncoder passwordEncoder() {
+        // Utilizamos nuestro BCrypt con validacion adicional.
+        @Bean
+        public PasswordEncoder passwordEncoder() {
 
-        return new PasswordEncoderSeguro();
-    }
+                return new PasswordEncoderSeguro();
+        }
 
-    // Servicio temporal hasta disponer del DAO de Ivan.
-    @Bean
-    public UserDetailsService userDetailsService() {
+        // Servicio de autenticación conectado a MySQL.
+        @Bean
+        public UserDetailsService userDetailsService(
+                        EntrenadorDAO entrenadorDAO) {
 
-        return new InMemoryUserDetailsManager();
-    }
+                // Spring utilizará este servicio para recuperar
+                // los entrenadores durante el inicio de sesión.
+                return new EntrenadorDetailsService(entrenadorDAO);
+        }
 }

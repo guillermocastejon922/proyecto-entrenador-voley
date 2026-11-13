@@ -1,0 +1,43 @@
+.vc-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+}
+
+.vc-marca[data-tema="claro"] {
+    color: #234b76;
+}
+
+.vc-marca[data-tema="oscuro"] {
+    color: #66d9a0;
+}
+
+.vc-marca-icono {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background-color: currentColor;
+
+    -webkit-mask: url("/isologo.svg") center / contain no-repeat;
+    mask: url("/isologo.svg") center / contain no-repeat;
+}
+
+.vc-marca-nombre {
+    font-family: Inter, Arial, sans-serif;
+    font-size: inherit;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+    .vc-marca {
+        gap: 8px;
+    }
+
+    .vc-marca-icono {
+        width: 32px;
+        height: 32px;
+    }
+}

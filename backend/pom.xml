@@ -65,7 +65,12 @@
             <scope>test</scope>
         </dependency>
 
-
+<!-- Conector JDBC para acceder a la base de datos MySQL -->
+    <dependency>
+        <groupId>com.mysql</groupId>
+        <artifactId>mysql-connector-j</artifactId>
+        <scope>runtime</scope>
+    </dependency>
     </dependencies>
 
     <build>

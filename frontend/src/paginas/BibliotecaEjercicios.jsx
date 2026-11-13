@@ -5,6 +5,7 @@ import { ejerciciosPrueba } from "../datos/ejerciciosPrueba";
 import { tipos, objetivos, materiales } from "../datos/catalogos";
 import "./BibliotecaEjercicios.css";
 import { confirmarEliminacion, avisarExito } from "../servicios/alertas";
+import BotonTema from "../componentes/BotonTema";
 
 const filtrosVacios = {
     texto: "",
@@ -213,9 +214,11 @@ export default function BibliotecaEjercicios({ tema, onCambiarTema, onVolver }) 
             <header className="bv-cabecera">
                 <span className="bv-marca">VolleyCoach</span>
                 <div className="bv-acciones">
-                    <button className="bv-boton secundario" onClick={onCambiarTema}>
-                        Modo {tema === "claro" ? "oscuro" : "claro"}
-                    </button>
+                    <BotonTema
+                        tema={tema}
+                        onCambiarTema={onCambiarTema}
+                        className="bv-boton secundario"
+                    />
                     <button className="bv-boton secundario" onClick={onVolver}>
                         Volver al acceso
                     </button>

@@ -29,6 +29,31 @@ export default function Entrenamientos({
         );
     }
 
+
+    function duplicarEntrenamiento(entrenamiento) {
+        // Crear una copia independiente del entrenamiento.
+        const copia = structuredClone(entrenamiento);
+
+        // Asignar un identificador nuevo.
+        copia.id = crypto.randomUUID();
+        copia.titulo = `${entrenamiento.titulo} (copia)`;
+
+        // Cada ejercicio también tendrá un ID independiente.
+        copia.ejercicios = (entrenamiento.ejercicios ?? []).map(
+            (ejercicio) => ({
+                ...structuredClone(ejercicio),
+                id: crypto.randomUUID(),
+            })
+        );
+
+        // Añadir el entrenamiento copiado al listado.
+        onCrearEntrenamiento(copia);
+
+        // Abrir directamente el detalle de la copia.
+        setEntrenamientoId(copia.id);
+    }
+
+
     return (
         <div className="vc-pagina entrenamientos" data-tema={tema}>
             <main className="bv-contenido">
@@ -40,6 +65,7 @@ export default function Entrenamientos({
                             onActualizarEntrenamiento(seleccionado.id, actualizar)
                         }
                         onVolver={() => setEntrenamientoId(null)}
+                        onCambiosPendientes={onCambiosPendientes}
                     />
                 ) : mostrarOpciones ? (
                     <SelectorCreacionEntrenamiento
@@ -136,6 +162,15 @@ export default function Entrenamientos({
                                                     {calcularDuracion(entrenamiento.ejercicios)} min
                                                 </span>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario"
+                                                onClick={() => duplicarEntrenamiento(entrenamiento)}
+                                                aria-label={`Duplicar entrenamiento: ${entrenamiento.titulo}`}
+                                            >
+                                                Duplicar
+                                            </button>
 
                                             <button
                                                 type="button"

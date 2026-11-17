@@ -65,6 +65,7 @@ export async function confirmarEliminacion(titulo) {
 
 export function avisarExito(texto) {
     const configuracion = configurarAlerta();
+    delete configuracion.heightAuto;
 
     return Swal.fire({
         ...configuracion,

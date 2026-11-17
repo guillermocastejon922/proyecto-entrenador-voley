@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
 import Entrenamientos from "./paginas/Entrenamientos";
 import { ejerciciosPrueba } from "./datos/ejerciciosPrueba";
+import {
+  obtenerCsrf,
+  consultarSesion,
+  registrarEntrenador,
+  iniciarSesion,
+  cerrarSesion,
+} from "./servicios/autenticacion";
 
 function leerTema() {
   try {
@@ -15,18 +22,51 @@ function leerTema() {
 }
 
 export default function App() {
-  const [pantalla, setPantalla] = useState("acceso");
+  const [pantalla, setPantalla] = useState("biblioteca");
   const [tema, setTema] = useState(leerTema);
+  const [entrenador, setEntrenador] = useState(null);
+  const [comprobando, setComprobando] = useState(true);
+  const [errorInicial, setErrorInicial] = useState("");
+  const [intento, setIntento] = useState(0);
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalida, setErrorSalida] = useState("");
+
   const [entrenamientos, setEntrenamientos] = useState([]);
   const [ejercicios, setEjercicios] = useState(() =>
     structuredClone(ejerciciosPrueba)
   );
 
-  function abrirBiblioteca() {
-    // Recoge el tema que se haya elegido en la pantalla de acceso.
-    setTema(leerTema());
-    setPantalla("biblioteca");
-  }
+  useEffect(() => {
+    let activo = true;
+
+    async function comprobarSesion() {
+      setComprobando(true);
+      setErrorInicial("");
+
+      try {
+        await obtenerCsrf();
+        const usuario = await consultarSesion();
+
+        if (activo) {
+          setEntrenador(usuario);
+        }
+      } catch (error) {
+        if (activo) {
+          setErrorInicial(error.message);
+        }
+      } finally {
+        if (activo) {
+          setComprobando(false);
+        }
+      }
+    }
+
+    comprobarSesion();
+
+    return () => {
+      activo = false;
+    };
+  }, [intento]);
 
   function cambiarTema() {
     const nuevoTema = tema === "claro" ? "oscuro" : "claro";
@@ -39,77 +79,169 @@ export default function App() {
     }
   }
 
-  if (pantalla === "entrenamientos") {
+  async function gestionarLogin(datos) {
+    const usuario = await iniciarSesion(datos);
+
+    setTema(leerTema());
+    setPantalla("biblioteca");
+    setErrorSalida("");
+    setEntrenador(usuario);
+
+    // El login ya se ha completado. Si falla la renovación,
+    // la próxima operación volverá a solicitar el token.
+    try {
+      await obtenerCsrf();
+    } catch {
+      // No mostramos un login fallido si la sesión ya existe.
+    }
+  }
+
+  async function gestionarSalida() {
+    if (saliendo) return;
+
+    setSaliendo(true);
+    setErrorSalida("");
+
+    try {
+      await cerrarSesion();
+
+      setEntrenador(null);
+      setEntrenamientos([]);
+      setEjercicios(structuredClone(ejerciciosPrueba));
+      setPantalla("biblioteca");
+
+      try {
+        await obtenerCsrf();
+      } catch {
+        // El siguiente registro o login volverá a solicitarlo.
+      }
+    } catch (error) {
+      setErrorSalida(error.message);
+    } finally {
+      setSaliendo(false);
+    }
+  }
+
+  if (comprobando) {
     return (
-      <Entrenamientos
-        tema={tema}
-        entrenamientos={entrenamientos}
-        onCrearEntrenamiento={(nuevo) => {
-          setEntrenamientos((anteriores) => [...anteriores, nuevo]);
-        }}
-        onCambiarTema={cambiarTema}
-        onAbrirBiblioteca={() => setPantalla("biblioteca")}
-        onVolver={() => setPantalla("acceso")}
-        ejerciciosBiblioteca={ejercicios}
-        onActualizarEntrenamiento={(id, actualizar) => {
-          setEntrenamientos((anteriores) =>
-            anteriores.map((entrenamiento) =>
-              entrenamiento.id === id
-                ? actualizar(entrenamiento)
-                : entrenamiento
-            )
-          );
-        }}
-      />
+      <main className="container py-5">
+        <p role="status">Comprobando tu sesión…</p>
+      </main>
     );
   }
 
-  if (pantalla === "biblioteca") {
+  if (errorInicial) {
     return (
-      <BibliotecaEjercicios
-        tema={tema}
-        ejercicios={ejercicios}
-        setEjercicios={setEjercicios}
-        onCambiarTema={cambiarTema}
-        onVolver={() => setPantalla("acceso")}
+      <main className="container py-5">
+        <h1 className="h4">No podemos conectar con VolleyCoach</h1>
+
+        <p role="alert">{errorInicial}</p>
+
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setIntento((actual) => actual + 1)}
+        >
+          Reintentar
+        </button>
+      </main>
+    );
+  }
+
+  if (!entrenador) {
+    return (
+      <Acceso
+        onLogin={gestionarLogin}
+        onRegister={registrarEntrenador}
       />
     );
   }
 
   return (
     <>
-      <div
+      <nav
+        className="d-flex flex-wrap align-items-center gap-3 px-3 py-2"
+        aria-label="Navegación principal"
         style={{
-          padding: "12px 16px",
-          background: "#e8eff7",
-          color: "#182638",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: "12px",
+          background: tema === "oscuro" ? "#1a211e" : "#ffffff",
+          color: tema === "oscuro" ? "#edf5f0" : "#182638",
+          borderBottom: `1px solid ${tema === "oscuro" ? "#35453d" : "#94a3b8"
+            }`,
         }}
       >
-        <span>Autenticación pendiente de integración.</span>
+        <span className="me-auto">
+          Hola, <strong>{entrenador.nombre}</strong>
+        </span>
+
         <button
           type="button"
-          className="btn btn-outline-dark"
-          onClick={abrirBiblioteca}
+          className="btn btn-link"
+          style={{ color: "inherit" }}
+          aria-current={pantalla === "biblioteca" ? "page" : undefined}
+          onClick={() => setPantalla("biblioteca")}
+          disabled={saliendo}
         >
-          Abrir biblioteca de prueba
+          Biblioteca
         </button>
+
         <button
           type="button"
-          className="btn btn-outline-dark"
-          onClick={() => {
-            setTema(leerTema());
-            setPantalla("entrenamientos");
+          className="btn btn-link"
+          style={{ color: "inherit" }}
+          aria-current={pantalla === "entrenamientos" ? "page" : undefined}
+          onClick={() => setPantalla("entrenamientos")}
+          disabled={saliendo}
+        >
+          Entrenamientos
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-link"
+          style={{ color: "inherit" }}
+          onClick={gestionarSalida}
+          disabled={saliendo}
+        >
+          {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
+        </button>
+      </nav>
+
+      {errorSalida && (
+        <p className="alert alert-danger m-3" role="alert">
+          {errorSalida}
+        </p>
+      )}
+
+      {pantalla === "entrenamientos" ? (
+        <Entrenamientos
+          tema={tema}
+          entrenamientos={entrenamientos}
+          ejerciciosBiblioteca={ejercicios}
+          onCrearEntrenamiento={(nuevo) => {
+            setEntrenamientos((anteriores) => [...anteriores, nuevo]);
           }}
-        >
-          Abrir entrenamientos de prueba
-        </button>
-      </div>
-      <Acceso />
+          onActualizarEntrenamiento={(id, actualizar) => {
+            setEntrenamientos((anteriores) =>
+              anteriores.map((entrenamiento) =>
+                entrenamiento.id === id
+                  ? actualizar(entrenamiento)
+                  : entrenamiento
+              )
+            );
+          }}
+          onCambiarTema={cambiarTema}
+          onAbrirBiblioteca={() => setPantalla("biblioteca")}
+          onVolver={() => setPantalla("biblioteca")}
+        />
+      ) : (
+        <BibliotecaEjercicios
+          tema={tema}
+          ejercicios={ejercicios}
+          setEjercicios={setEjercicios}
+          onCambiarTema={cambiarTema}
+          onVolver={() => setPantalla("entrenamientos")}
+        />
+      )}
     </>
   );
 }

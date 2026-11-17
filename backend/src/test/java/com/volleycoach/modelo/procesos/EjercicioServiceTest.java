@@ -4,7 +4,9 @@ import com.volleycoach.modelo.beans.Ejercicio;
 import com.volleycoach.modelo.beans.MaterialEjercicio;
 
 import org.junit.jupiter.api.Test;
+import com.volleycoach.modelo.dao.EjercicioDAO;
 
+import static org.mockito.Mockito.mock;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -12,8 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class EjercicioServiceTest {
 
-    // Creamos el servicio que queremos probar.
-    private EjercicioService servicio = new EjercicioService();
+    // Usamos un DAO simulado: estas pruebas comprueban las reglas
+    // de negocio sin necesitar una conexión con MySQL.
+    private final EjercicioDAO ejercicioDAO = mock(EjercicioDAO.class);
+    private final EjercicioService servicio = new EjercicioService(ejercicioDAO);
 
     // Método auxiliar para crear un ejercicio correcto.
     // Así no repetimos los mismos datos en cada prueba.
@@ -49,8 +53,7 @@ public class EjercicioServiceTest {
 
         Ejercicio ejercicio = crearEjercicioValido();
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertTrue(errores.isEmpty());
     }
@@ -64,8 +67,7 @@ public class EjercicioServiceTest {
         ejercicio.setJugadoresMinimos(8);
         ejercicio.setJugadoresMaximos(4);
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertTrue(errores.containsKey("jugadoresMaximos"));
     }
@@ -78,8 +80,7 @@ public class EjercicioServiceTest {
 
         ejercicio.getObjetivos().add("RECEPCION");
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertTrue(errores.containsKey("objetivos[2]"));
     }
@@ -91,11 +92,9 @@ public class EjercicioServiceTest {
         Ejercicio ejercicio = crearEjercicioValido();
 
         ejercicio.getMaterial().add(
-                new MaterialEjercicio("cono", 5)
-        );
+                new MaterialEjercicio("cono", 5));
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertTrue(errores.containsKey("material[2].nombre"));
     }
@@ -108,11 +107,9 @@ public class EjercicioServiceTest {
         Ejercicio ejercicio = crearEjercicioValido();
 
         ejercicio.getMaterial().add(
-                new MaterialEjercicio(" CONO ", 2)
-        );
+                new MaterialEjercicio(" CONO ", 2));
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertTrue(errores.containsKey("material[2].nombre"));
     }
@@ -125,8 +122,7 @@ public class EjercicioServiceTest {
 
         ejercicio.setJugadoresMaximos(null);
 
-        Map<String, String> errores =
-                servicio.validarReglas(ejercicio);
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertFalse(errores.containsKey("jugadoresMaximos"));
     }

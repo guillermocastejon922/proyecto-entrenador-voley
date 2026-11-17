@@ -16,6 +16,7 @@ export default function Entrenamientos({
     onVolver,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
+    onCambiosPendientes,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
@@ -71,7 +72,7 @@ export default function Entrenamientos({
                         className="bv-boton secundario"
                         onClick={onVolver}
                     >
-                        Volver al acceso
+                        Volver a Biblioteca
                     </button>
                 </div>
             </header>
@@ -136,6 +137,7 @@ export default function Entrenamientos({
                                         setMostrarFormulario(false);
                                     }}
                                     onCancelar={() => setMostrarFormulario(false)}
+                                    onCambiosPendientes={onCambiosPendientes}
                                 />
                             </section>
                         ) : entrenamientos.length === 0 ? (

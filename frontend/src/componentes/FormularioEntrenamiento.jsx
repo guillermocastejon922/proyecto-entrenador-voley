@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { confirmarDescarte } from "../servicios/alertas";
+import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 export default function FormularioEntrenamiento({
     onGuardar,
     onCancelar,
+    onCambiosPendientes,
 }) {
     const [titulo, setTitulo] = useState("");
     const [fecha, setFecha] = useState("");
     const [objetivos, setObjetivos] = useState("");
     const [error, setError] = useState("");
+    const hayCambios = Boolean(titulo || fecha || objetivos);
+    useCambiosSinGuardar(hayCambios, onCambiosPendientes);
 
     function guardar(evento) {
         evento.preventDefault();
@@ -29,7 +33,6 @@ export default function FormularioEntrenamiento({
     }
 
     async function cancelar() {
-        const hayCambios = titulo || fecha || objetivos;
 
         if (hayCambios) {
             const confirmado = await confirmarDescarte();

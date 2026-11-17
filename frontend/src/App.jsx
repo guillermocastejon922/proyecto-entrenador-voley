@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
 import Entrenamientos from "./paginas/Entrenamientos";
 import { ejerciciosPrueba } from "./datos/ejerciciosPrueba";
+import { confirmarDescarte } from "./servicios/alertas";
 import {
   obtenerCsrf,
   consultarSesion,
@@ -30,7 +31,8 @@ export default function App() {
   const [intento, setIntento] = useState(0);
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalida, setErrorSalida] = useState("");
-
+  const [hayCambiosPendientes, setHayCambiosPendientes] = useState(false);
+  const confirmandoSalida = useRef(false);
   const [entrenamientos, setEntrenamientos] = useState([]);
   const [ejercicios, setEjercicios] = useState(() =>
     structuredClone(ejerciciosPrueba)
@@ -79,6 +81,30 @@ export default function App() {
     }
   }
 
+  async function permitirSalida() {
+    if (confirmandoSalida.current || saliendo) return false;
+    if (!hayCambiosPendientes) return true;
+
+    confirmandoSalida.current = true;
+
+    try {
+      return await confirmarDescarte();
+    } finally {
+      confirmandoSalida.current = false;
+    }
+  }
+
+  async function navegar(destino) {
+    // Pulsar la pantalla actual no elimina el formulario.
+    if (destino === pantalla) return;
+
+    const permitido = await permitirSalida();
+
+    if (!permitido) return;
+
+    setPantalla(destino);
+  }
+
   async function gestionarLogin(datos) {
     const usuario = await iniciarSesion(datos);
 
@@ -98,6 +124,10 @@ export default function App() {
 
   async function gestionarSalida() {
     if (saliendo) return;
+
+    const permitido = await permitirSalida();
+
+    if (!permitido) return;
 
     setSaliendo(true);
     setErrorSalida("");
@@ -178,7 +208,7 @@ export default function App() {
           className="btn btn-link"
           style={{ color: "inherit" }}
           aria-current={pantalla === "biblioteca" ? "page" : undefined}
-          onClick={() => setPantalla("biblioteca")}
+          onClick={() => navegar("biblioteca")}
           disabled={saliendo}
         >
           Biblioteca
@@ -189,7 +219,7 @@ export default function App() {
           className="btn btn-link"
           style={{ color: "inherit" }}
           aria-current={pantalla === "entrenamientos" ? "page" : undefined}
-          onClick={() => setPantalla("entrenamientos")}
+          onClick={() => navegar("entrenamientos")}
           disabled={saliendo}
         >
           Entrenamientos
@@ -230,8 +260,9 @@ export default function App() {
             );
           }}
           onCambiarTema={cambiarTema}
-          onAbrirBiblioteca={() => setPantalla("biblioteca")}
-          onVolver={() => setPantalla("biblioteca")}
+          onAbrirBiblioteca={() => navegar("biblioteca")}
+          onVolver={() => navegar("biblioteca")}
+          onCambiosPendientes={setHayCambiosPendientes}
         />
       ) : (
         <BibliotecaEjercicios
@@ -239,7 +270,8 @@ export default function App() {
           ejercicios={ejercicios}
           setEjercicios={setEjercicios}
           onCambiarTema={cambiarTema}
-          onVolver={() => setPantalla("entrenamientos")}
+          onVolver={() => navegar("entrenamientos")}
+          onCambiosPendientes={setHayCambiosPendientes}
         />
       )}
     </>

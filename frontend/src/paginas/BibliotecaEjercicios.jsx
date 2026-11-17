@@ -1,9 +1,13 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import TarjetaEjercicio from "../componentes/TarjetaEjercicio";
 import FormularioEjercicio from "../componentes/FormularioEjercicio";
 import { tipos, objetivos, materiales } from "../datos/catalogos";
 import "./BibliotecaEjercicios.css";
-import { confirmarEliminacion, avisarExito } from "../servicios/alertas";
+import {
+    confirmarEliminacion,
+    confirmarDescarte,
+    avisarExito,
+} from "../servicios/alertas";
 import BotonTema from "../componentes/BotonTema";
 import Marca from "../componentes/Marca";
 import SelectorCreacionEjercicio from "../componentes/SelectorCreacionEjercicio";
@@ -28,6 +32,7 @@ export default function BibliotecaEjercicios({
     setEjercicios,
     onCambiarTema,
     onVolver,
+    onCambiosPendientes,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarSelector, setMostrarSelector] = useState(false);
@@ -36,6 +41,14 @@ export default function BibliotecaEjercicios({
     const [orden, setOrden] = useState("original");
     const zonaFormulario = useRef(null);
     const listadoEjercicios = useRef(null);
+
+    const cambiosFormulario = useRef(false);
+    const confirmandoCambio = useRef(false);
+
+    const registrarCambios = useCallback((hayCambios) => {
+        cambiosFormulario.current = Boolean(hayCambios);
+        onCambiosPendientes?.(Boolean(hayCambios));
+    }, [onCambiosPendientes]);
 
     function abrirSelectorCreacion() {
         // Conservamos cualquier formulario que ya esté abierto.
@@ -59,13 +72,46 @@ export default function BibliotecaEjercicios({
         });
     }
 
-    function abrirFormulario(ejercicio = null) {
+    async function abrirFormulario(ejercicio = null) {
+        if (confirmandoCambio.current) return;
+
+        const mismoFormulario =
+            mostrarFormulario &&
+            (ejercicioEnEdicion?.id ?? null) === (ejercicio?.id ?? null);
+
+        // Si ya está abierto ese ejercicio, conservamos lo escrito.
+        if (mismoFormulario) {
+            zonaFormulario.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+
+            zonaFormulario.current?.querySelector("#titulo")?.focus();
+            return;
+        }
+
+        if (mostrarFormulario && cambiosFormulario.current) {
+            confirmandoCambio.current = true;
+
+            try {
+                const descartar = await confirmarDescarte();
+
+                if (!descartar) return;
+            } finally {
+                confirmandoCambio.current = false;
+            }
+        }
+
         setMostrarSelector(false);
         setEjercicioEnEdicion(ejercicio);
         setMostrarFormulario(true);
 
-        // Esperamos a que React pinte el formulario antes de mover el foco.
         requestAnimationFrame(() => {
+            zonaFormulario.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+
             zonaFormulario.current?.querySelector("#titulo")?.focus();
         });
     }
@@ -249,7 +295,7 @@ export default function BibliotecaEjercicios({
                         className="bv-boton secundario"
                     />
                     <button className="bv-boton secundario" onClick={onVolver}>
-                        Volver al acceso
+                        Ir a entrenamientos
                     </button>
                 </div>
             </header>
@@ -287,6 +333,7 @@ export default function BibliotecaEjercicios({
                             ejercicioInicial={ejercicioEnEdicion}
                             onGuardar={guardarEjercicio}
                             onCancelar={cerrarFormulario}
+                            onCambiosPendientes={registrarCambios}
                         />
                     )}
                 </div>

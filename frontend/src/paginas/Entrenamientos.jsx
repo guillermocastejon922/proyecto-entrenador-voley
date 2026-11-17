@@ -1,19 +1,14 @@
 import { useState } from "react";
 import FormularioEntrenamiento from "../componentes/FormularioEntrenamiento";
-import BotonTema from "../componentes/BotonTema";
 import DetalleEntrenamiento from "./DetalleEntrenamiento";
 import "./BibliotecaEjercicios.css";
 import "./Entrenamientos.css";
 import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntrenamiento";
-import Marca from "../componentes/Marca";
 
 export default function Entrenamientos({
     tema,
     entrenamientos = [],
     onCrearEntrenamiento,
-    onCambiarTema,
-    onAbrirBiblioteca,
-    onVolver,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
     onCambiosPendientes,
@@ -35,48 +30,7 @@ export default function Entrenamientos({
     }
 
     return (
-        <div className="biblioteca entrenamientos" data-tema={tema}>
-            <header className="bv-cabecera">
-                <Marca tema={tema} className="bv-marca" />
-
-                <nav className="bv-acciones" aria-label="Navegación principal">
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onAbrirBiblioteca}
-                    >
-                        Biblioteca
-                    </button>
-
-                    <button
-                        type="button"
-                        className="bv-boton"
-                        aria-current="page"
-                        onClick={() => {
-                            setEntrenamientoId(null);
-                            setMostrarOpciones(false);
-                        }}
-                    >
-                        Entrenamientos
-                    </button>
-                </nav>
-
-                <div className="bv-acciones">
-                    <BotonTema
-                        tema={tema}
-                        onCambiarTema={onCambiarTema}
-                    />
-
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onVolver}
-                    >
-                        Volver a Biblioteca
-                    </button>
-                </div>
-            </header>
-
+        <div className="vc-pagina entrenamientos" data-tema={tema}>
             <main className="bv-contenido">
                 {seleccionado ? (
                     <DetalleEntrenamiento

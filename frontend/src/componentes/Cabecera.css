@@ -1,0 +1,76 @@
+.vc-cabecera {
+    background: var(--bv-panel);
+    border-bottom: 1px solid var(--bv-borde);
+}
+
+.vc-cabecera-interior {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 18px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+.vc-navegacion,
+.vc-cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.vc-cuenta {
+    margin-left: auto;
+}
+
+.vc-saludo {
+    max-width: 220px;
+    overflow-wrap: anywhere;
+    color: var(--bv-secundario);
+    font-size: 0.9rem;
+}
+
+.vc-saludo strong {
+    color: var(--bv-texto);
+}
+
+@media (max-width: 1000px) {
+    .vc-cuenta {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .vc-saludo {
+        flex: 1;
+        max-width: none;
+    }
+
+    .vc-navegacion {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .vc-cabecera-interior {
+        width: calc(100% - 32px);
+        gap: 16px;
+        padding: 16px 0;
+    }
+
+    .vc-navegacion {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .vc-navegacion .bv-boton {
+        flex: 1;
+        padding-inline: 10px;
+    }
+
+    .vc-saludo {
+        flex-basis: 100%;
+    }
+}

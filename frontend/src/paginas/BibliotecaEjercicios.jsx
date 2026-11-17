@@ -8,8 +8,6 @@ import {
     confirmarDescarte,
     avisarExito,
 } from "../servicios/alertas";
-import BotonTema from "../componentes/BotonTema";
-import Marca from "../componentes/Marca";
 import SelectorCreacionEjercicio from "../componentes/SelectorCreacionEjercicio";
 
 const filtrosVacios = {
@@ -30,8 +28,6 @@ export default function BibliotecaEjercicios({
     tema,
     ejercicios,
     setEjercicios,
-    onCambiarTema,
-    onVolver,
     onCambiosPendientes,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -285,21 +281,7 @@ export default function BibliotecaEjercicios({
     }
 
     return (
-        <div className="biblioteca" data-tema={tema}>
-            <header className="bv-cabecera">
-                <Marca tema={tema} className="bv-marca" />
-                <div className="bv-acciones">
-                    <BotonTema
-                        tema={tema}
-                        onCambiarTema={onCambiarTema}
-                        className="bv-boton secundario"
-                    />
-                    <button className="bv-boton secundario" onClick={onVolver}>
-                        Ir a entrenamientos
-                    </button>
-                </div>
-            </header>
-
+        <div className="vc-pagina" data-tema={tema}>
             <main className="bv-contenido">
                 <header className="bv-presentacion">
                     <div>

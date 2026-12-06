@@ -1,21 +1,17 @@
 import { useState } from "react";
 import FormularioEntrenamiento from "../componentes/FormularioEntrenamiento";
-import BotonTema from "../componentes/BotonTema";
 import DetalleEntrenamiento from "./DetalleEntrenamiento";
 import "./BibliotecaEjercicios.css";
 import "./Entrenamientos.css";
 import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntrenamiento";
-import Marca from "../componentes/Marca";
 
 export default function Entrenamientos({
     tema,
     entrenamientos = [],
     onCrearEntrenamiento,
-    onCambiarTema,
-    onAbrirBiblioteca,
-    onVolver,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
+    onCambiosPendientes,
 }) {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
@@ -33,49 +29,33 @@ export default function Entrenamientos({
         );
     }
 
+
+    function duplicarEntrenamiento(entrenamiento) {
+        // Crear una copia independiente del entrenamiento.
+        const copia = structuredClone(entrenamiento);
+
+        // Asignar un identificador nuevo.
+        copia.id = crypto.randomUUID();
+        copia.titulo = `${entrenamiento.titulo} (copia)`;
+
+        // Cada ejercicio también tendrá un ID independiente.
+        copia.ejercicios = (entrenamiento.ejercicios ?? []).map(
+            (ejercicio) => ({
+                ...structuredClone(ejercicio),
+                id: crypto.randomUUID(),
+            })
+        );
+
+        // Añadir el entrenamiento copiado al listado.
+        onCrearEntrenamiento(copia);
+
+        // Abrir directamente el detalle de la copia.
+        setEntrenamientoId(copia.id);
+    }
+
+
     return (
-        <div className="biblioteca entrenamientos" data-tema={tema}>
-            <header className="bv-cabecera">
-                <Marca tema={tema} className="bv-marca" />
-
-                <nav className="bv-acciones" aria-label="Navegación principal">
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onAbrirBiblioteca}
-                    >
-                        Biblioteca
-                    </button>
-
-                    <button
-                        type="button"
-                        className="bv-boton"
-                        aria-current="page"
-                        onClick={() => {
-                            setEntrenamientoId(null);
-                            setMostrarOpciones(false);
-                        }}
-                    >
-                        Entrenamientos
-                    </button>
-                </nav>
-
-                <div className="bv-acciones">
-                    <BotonTema
-                        tema={tema}
-                        onCambiarTema={onCambiarTema}
-                    />
-
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onVolver}
-                    >
-                        Volver al acceso
-                    </button>
-                </div>
-            </header>
-
+        <div className="vc-pagina entrenamientos" data-tema={tema}>
             <main className="bv-contenido">
                 {seleccionado ? (
                     <DetalleEntrenamiento
@@ -85,6 +65,7 @@ export default function Entrenamientos({
                             onActualizarEntrenamiento(seleccionado.id, actualizar)
                         }
                         onVolver={() => setEntrenamientoId(null)}
+                        onCambiosPendientes={onCambiosPendientes}
                     />
                 ) : mostrarOpciones ? (
                     <SelectorCreacionEntrenamiento
@@ -136,6 +117,7 @@ export default function Entrenamientos({
                                         setMostrarFormulario(false);
                                     }}
                                     onCancelar={() => setMostrarFormulario(false)}
+                                    onCambiosPendientes={onCambiosPendientes}
                                 />
                             </section>
                         ) : entrenamientos.length === 0 ? (
@@ -180,6 +162,15 @@ export default function Entrenamientos({
                                                     {calcularDuracion(entrenamiento.ejercicios)} min
                                                 </span>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario"
+                                                onClick={() => duplicarEntrenamiento(entrenamiento)}
+                                                aria-label={`Duplicar entrenamiento: ${entrenamiento.titulo}`}
+                                            >
+                                                Duplicar
+                                            </button>
 
                                             <button
                                                 type="button"

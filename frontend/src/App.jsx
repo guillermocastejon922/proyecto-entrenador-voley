@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
 import Entrenamientos from "./paginas/Entrenamientos";
 import { ejerciciosPrueba } from "./datos/ejerciciosPrueba";
+import { confirmarDescarte } from "./servicios/alertas";
 import {
   obtenerCsrf,
   consultarSesion,
@@ -10,6 +12,8 @@ import {
   iniciarSesion,
   cerrarSesion,
 } from "./servicios/autenticacion";
+import Cabecera from "./componentes/Cabecera";
+import "./paginas/BibliotecaEjercicios.css";
 
 function leerTema() {
   try {
@@ -30,12 +34,18 @@ export default function App() {
   const [intento, setIntento] = useState(0);
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalida, setErrorSalida] = useState("");
+  const [hayCambiosPendientes, setHayCambiosPendientes] =
+    useState(false);
+
+  const confirmandoSalida = useRef(false);
 
   const [entrenamientos, setEntrenamientos] = useState([]);
+
   const [ejercicios, setEjercicios] = useState(() =>
     structuredClone(ejerciciosPrueba)
   );
 
+  // Comprobar la sesión al abrir la aplicación.
   useEffect(() => {
     let activo = true;
 
@@ -68,17 +78,55 @@ export default function App() {
     };
   }, [intento]);
 
+  // Cambiar entre tema claro y oscuro.
   function cambiarTema() {
     const nuevoTema = tema === "claro" ? "oscuro" : "claro";
+
     setTema(nuevoTema);
 
     try {
       localStorage.setItem("voley-tema", nuevoTema);
     } catch {
-      // La interfaz sigue funcionando sin almacenamiento.
+      // La interfaz funciona sin almacenamiento.
     }
   }
 
+  // Confirmar antes de abandonar formularios modificados.
+  async function permitirSalida() {
+    if (confirmandoSalida.current || saliendo) {
+      return false;
+    }
+
+    if (!hayCambiosPendientes) {
+      return true;
+    }
+
+    confirmandoSalida.current = true;
+
+    try {
+      return await confirmarDescarte();
+    } finally {
+      confirmandoSalida.current = false;
+    }
+  }
+
+  // Navegación entre páginas.
+  async function navegar(destino) {
+    // Pulsar la pantalla actual no elimina el formulario.
+    if (destino === pantalla) {
+      return;
+    }
+
+    const permitido = await permitirSalida();
+
+    if (!permitido) {
+      return;
+    }
+
+    setPantalla(destino);
+  }
+
+  // Iniciar sesión.
   async function gestionarLogin(datos) {
     const usuario = await iniciarSesion(datos);
 
@@ -87,17 +135,25 @@ export default function App() {
     setErrorSalida("");
     setEntrenador(usuario);
 
-    // El login ya se ha completado. Si falla la renovación,
-    // la próxima operación volverá a solicitar el token.
+    // El login ya se ha completado.
     try {
       await obtenerCsrf();
     } catch {
-      // No mostramos un login fallido si la sesión ya existe.
+      // La siguiente operación solicitará el token.
     }
   }
 
+  // Cerrar sesión.
   async function gestionarSalida() {
-    if (saliendo) return;
+    if (saliendo) {
+      return;
+    }
+
+    const permitido = await permitirSalida();
+
+    if (!permitido) {
+      return;
+    }
 
     setSaliendo(true);
     setErrorSalida("");
@@ -113,7 +169,7 @@ export default function App() {
       try {
         await obtenerCsrf();
       } catch {
-        // El siguiente registro o login volverá a solicitarlo.
+        // El siguiente registro o login lo solicitará.
       }
     } catch (error) {
       setErrorSalida(error.message);
@@ -122,6 +178,7 @@ export default function App() {
     }
   }
 
+  // Pantalla de comprobación de sesión.
   if (comprobando) {
     return (
       <main className="container py-5">
@@ -130,17 +187,22 @@ export default function App() {
     );
   }
 
+  // Pantalla de error de conexión.
   if (errorInicial) {
     return (
       <main className="container py-5">
-        <h1 className="h4">No podemos conectar con VolleyCoach</h1>
+        <h1 className="h4">
+          No podemos conectar con VolleyCoach
+        </h1>
 
         <p role="alert">{errorInicial}</p>
 
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => setIntento((actual) => actual + 1)}
+          onClick={() =>
+            setIntento((actual) => actual + 1)
+          }
         >
           Reintentar
         </button>
@@ -148,6 +210,7 @@ export default function App() {
     );
   }
 
+  // Acceso y registro cuando no hay sesión.
   if (!entrenador) {
     return (
       <Acceso
@@ -157,57 +220,24 @@ export default function App() {
     );
   }
 
+  // Aplicación principal con cabecera compartida.
   return (
-    <>
-      <nav
-        className="d-flex flex-wrap align-items-center gap-3 px-3 py-2"
-        aria-label="Navegación principal"
-        style={{
-          background: tema === "oscuro" ? "#1a211e" : "#ffffff",
-          color: tema === "oscuro" ? "#edf5f0" : "#182638",
-          borderBottom: `1px solid ${tema === "oscuro" ? "#35453d" : "#94a3b8"
-            }`,
-        }}
-      >
-        <span className="me-auto">
-          Hola, <strong>{entrenador.nombre}</strong>
-        </span>
-
-        <button
-          type="button"
-          className="btn btn-link"
-          style={{ color: "inherit" }}
-          aria-current={pantalla === "biblioteca" ? "page" : undefined}
-          onClick={() => setPantalla("biblioteca")}
-          disabled={saliendo}
-        >
-          Biblioteca
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-link"
-          style={{ color: "inherit" }}
-          aria-current={pantalla === "entrenamientos" ? "page" : undefined}
-          onClick={() => setPantalla("entrenamientos")}
-          disabled={saliendo}
-        >
-          Entrenamientos
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-link"
-          style={{ color: "inherit" }}
-          onClick={gestionarSalida}
-          disabled={saliendo}
-        >
-          {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
-        </button>
-      </nav>
+    <div className="biblioteca" data-tema={tema}>
+      <Cabecera
+        tema={tema}
+        pantalla={pantalla}
+        nombre={entrenador.nombre}
+        saliendo={saliendo}
+        onNavegar={navegar}
+        onCambiarTema={cambiarTema}
+        onCerrarSesion={gestionarSalida}
+      />
 
       {errorSalida && (
-        <p className="alert alert-danger m-3" role="alert">
+        <p
+          className="alert alert-danger m-3"
+          role="alert"
+        >
           {errorSalida}
         </p>
       )}
@@ -218,7 +248,10 @@ export default function App() {
           entrenamientos={entrenamientos}
           ejerciciosBiblioteca={ejercicios}
           onCrearEntrenamiento={(nuevo) => {
-            setEntrenamientos((anteriores) => [...anteriores, nuevo]);
+            setEntrenamientos((anteriores) => [
+              ...anteriores,
+              nuevo,
+            ]);
           }}
           onActualizarEntrenamiento={(id, actualizar) => {
             setEntrenamientos((anteriores) =>
@@ -229,19 +262,16 @@ export default function App() {
               )
             );
           }}
-          onCambiarTema={cambiarTema}
-          onAbrirBiblioteca={() => setPantalla("biblioteca")}
-          onVolver={() => setPantalla("biblioteca")}
+          onCambiosPendientes={setHayCambiosPendientes}
         />
       ) : (
         <BibliotecaEjercicios
           tema={tema}
           ejercicios={ejercicios}
           setEjercicios={setEjercicios}
-          onCambiarTema={cambiarTema}
-          onVolver={() => setPantalla("entrenamientos")}
+          onCambiosPendientes={setHayCambiosPendientes}
         />
       )}
-    </>
+    </div>
   );
 }

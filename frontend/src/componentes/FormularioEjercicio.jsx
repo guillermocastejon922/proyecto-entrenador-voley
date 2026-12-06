@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { confirmarDescarte } from "../servicios/alertas";
 import { tipos, objetivos, materiales } from "../datos/catalogos";
+import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 function enteroPositivo(valor) {
     if (String(valor).trim() === "") return null;
@@ -13,6 +14,7 @@ export default function FormularioEjercicio({
     ejercicioInicial,
     onGuardar,
     onCancelar,
+    onCambiosPendientes,
 }) {
     const [formulario, setFormulario] = useState(() => ({
         titulo: ejercicioInicial?.titulo ?? "",
@@ -32,11 +34,13 @@ export default function FormularioEjercicio({
     const valoresIniciales = useRef(JSON.stringify(formulario));
     const confirmandoCancelacion = useRef(false);
 
+    const hayCambios =
+        JSON.stringify(formulario) !== valoresIniciales.current;
+
+    useCambiosSinGuardar(hayCambios, onCambiosPendientes);
+
     async function intentarCancelar() {
         if (confirmandoCancelacion.current) return;
-
-        const hayCambios =
-            JSON.stringify(formulario) !== valoresIniciales.current;
 
         if (!hayCambios) {
             onCancelar();

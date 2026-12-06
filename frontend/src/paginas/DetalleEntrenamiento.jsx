@@ -1,16 +1,105 @@
 import { useEffect, useRef, useState } from "react";
 import SelectorEjercicios from "../componentes/SelectorEjercicios";
-import { confirmarQuitarDeSesion } from "../servicios/alertas";
+import {
+    confirmarQuitarDeSesion,
+    confirmarDescarte,
+} from "../servicios/alertas";
+import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 export default function DetalleEntrenamiento({
     entrenamiento,
     ejerciciosBiblioteca = [],
     onActualizar,
     onVolver,
+    onCambiosPendientes,
 }) {
     const tituloRef = useRef(null);
     const ejercicios = entrenamiento.ejercicios ?? [];
     const [mostrarSelector, setMostrarSelector] = useState(false);
+
+
+    const [editando, setEditando] = useState(false);
+
+    const [datosEdicion, setDatosEdicion] = useState({
+        titulo: entrenamiento.titulo,
+        fecha: entrenamiento.fecha,
+        objetivos: entrenamiento.objetivos,
+    });
+
+    const [errorEdicion, setErrorEdicion] = useState("");
+
+    const hayCambiosEdicion = editando && (
+        datosEdicion.titulo !== entrenamiento.titulo ||
+        datosEdicion.fecha !== entrenamiento.fecha ||
+        datosEdicion.objetivos !== entrenamiento.objetivos
+    );
+
+    useCambiosSinGuardar(hayCambiosEdicion, onCambiosPendientes);
+
+    function iniciarEdicion() {
+        setDatosEdicion({
+            titulo: entrenamiento.titulo,
+            fecha: entrenamiento.fecha,
+            objetivos: entrenamiento.objetivos,
+        });
+
+        setErrorEdicion("");
+        setEditando(true);
+    }
+
+    function cambiarDato(evento) {
+        const { name, value } = evento.target;
+
+        setDatosEdicion((anterior) => ({
+            ...anterior,
+            [name]: value,
+        }));
+    }
+
+    function guardarDatos(evento) {
+        evento.preventDefault();
+
+        if (
+            !datosEdicion.titulo.trim() ||
+            !datosEdicion.fecha ||
+            !datosEdicion.objetivos.trim()
+        ) {
+            setErrorEdicion("Completa todos los campos.");
+            return;
+        }
+
+        onActualizar((actual) => ({
+            ...actual,
+            titulo: datosEdicion.titulo.trim(),
+            fecha: datosEdicion.fecha,
+            objetivos: datosEdicion.objetivos.trim(),
+        }));
+
+        setErrorEdicion("");
+        setEditando(false);
+    }
+
+    async function cancelarEdicion() {
+        if (hayCambiosEdicion) {
+            const confirmado = await confirmarDescarte();
+
+            if (!confirmado) return false;
+        }
+
+        setEditando(false);
+        setErrorEdicion("");
+        return true;
+    }
+
+    async function volverAlListado() {
+        if (editando) {
+            const permitido = await cancelarEdicion();
+            if (!permitido) return;
+        }
+
+        onVolver();
+    }
+
 
     const duracionTotal = ejercicios.reduce(
         (total, ejercicio) =>
@@ -81,7 +170,7 @@ export default function DetalleEntrenamiento({
                 <button
                     type="button"
                     className="bv-boton secundario"
-                    onClick={onVolver}
+                    onClick={volverAlListado}
                 >
                     Volver a entrenamientos
                 </button>
@@ -102,7 +191,89 @@ export default function DetalleEntrenamiento({
                     <span>{ejercicios.length} ejercicios</span>
                     <span>{duracionTotal} min</span>
                 </div>
+                <button
+                    type="button"
+                    className="bv-boton secundario mt-3"
+                    onClick={iniciarEdicion}
+                    disabled={editando}
+                >
+                    Editar datos
+                </button>
             </header>
+
+            {editando && (
+                <form
+                    className="bv-panel bv-formulario"
+                    onSubmit={guardarDatos}
+                >
+                    <h2 className="mb-4">Editar entrenamiento</h2>
+
+                    {errorEdicion && (
+                        <p className="bv-error" role="alert">
+                            {errorEdicion}
+                        </p>
+                    )}
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-titulo">
+                            Nombre del entrenamiento
+                        </label>
+
+                        <input
+                            id="editar-sesion-titulo"
+                            name="titulo"
+                            type="text"
+                            value={datosEdicion.titulo}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-fecha">
+                            Fecha
+                        </label>
+
+                        <input
+                            id="editar-sesion-fecha"
+                            name="fecha"
+                            type="date"
+                            value={datosEdicion.fecha}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-objetivos">
+                            Objetivos de la sesión
+                        </label>
+
+                        <textarea
+                            id="editar-sesion-objetivos"
+                            name="objetivos"
+                            rows={4}
+                            value={datosEdicion.objetivos}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-acciones">
+                        <button type="submit" className="bv-boton">
+                            Guardar cambios
+                        </button>
+
+                        <button
+                            type="button"
+                            className="bv-boton secundario"
+                            onClick={cancelarEdicion}
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            )}
 
             <p className="bv-aviso">
                 <strong>Borrador de prueba.</strong> Se perderá al recargar la página.

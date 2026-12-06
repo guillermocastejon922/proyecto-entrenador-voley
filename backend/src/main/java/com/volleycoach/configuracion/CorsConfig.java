@@ -13,7 +13,7 @@ public class CorsConfig {
 
     // Dirección desde la que React realizará las peticiones.
     // Podemos modificarla mediante una variable de entorno.
-    @Value("${volleycoach.frontend.origin:http://localhost:3000}")
+    @Value("${volleycoach.frontend.origin:http://localhost:5173}")
     private String origenFrontend;
 
     @Bean

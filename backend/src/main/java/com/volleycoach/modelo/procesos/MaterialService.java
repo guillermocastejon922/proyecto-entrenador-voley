@@ -1,9 +1,11 @@
 package com.volleycoach.modelo.procesos;
 
 import com.volleycoach.modelo.dao.MaterialDAO;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 
+@Service
 public class MaterialService {
 
     // Acceso al catálogo de materiales almacenado en MySQL.
@@ -20,7 +22,6 @@ public class MaterialService {
     }
 
     // Comprueba el nombre exacto sin modificarlo.
-    // Los nombres fuera del catálogo no están permitidos.
     public boolean existe(String nombre) {
         return nombre != null && materialDAO.existe(nombre);
     }

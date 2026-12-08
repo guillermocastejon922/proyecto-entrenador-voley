@@ -1,4 +1,7 @@
--- VolleyCoach. Instalación desde cero en MySQL 8.0.
+-- VolleyCoach. Instalación completa desde cero en MySQL 8.0.
+-- Alternativa a 01_esquema.sql y 02_catalogo_materiales.sql.
+-- Usar en un servidor donde aún no exista volleycoach. Si ya se ejecutó 01,
+-- usar 02 para añadir materiales tras revisar la base y los datos existentes.
 -- Ejecutar como un lote que se detenga en el primer error, sin --force.
 -- CREATE DATABASE debe fallar si volleycoach ya existe.
 
@@ -127,6 +130,7 @@ INSERT INTO objetivo (codigo) VALUES
     ('BLOQUEO'),
     ('PREPARACION_FISICA');
 
+-- Catálogo aprobado por Guille y Josele el 08/12/2026.
 INSERT INTO material (nombre) VALUES
     ('balon'),
     ('cono'),

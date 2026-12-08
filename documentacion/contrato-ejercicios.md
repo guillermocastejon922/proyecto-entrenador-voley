@@ -33,7 +33,7 @@ Su objetivo es mantener un contrato común entre Guille (Spring Boot), Iván (My
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -64,7 +64,7 @@ Si se guarda correctamente, Spring devuelve `HTTP 201 Created` junto con el ejer
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -134,7 +134,7 @@ Por ejemplo:
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -153,7 +153,10 @@ Por ejemplo:
 
 Esto evitará registrar diferentes variantes para un único concepto, como «bola», «pelota» y «balón».
 
-**Pendiente de cerrar:** la lista completa y exacta de nombres autorizados. Los nombres del ejemplo ilustran el formato, pero todavía no constituyen el catálogo definitivo.
+Guille y Josele aprobaron el catálogo el 08/12/2026. Los valores exactos
+enviados en JSON son `balon`, `cono`, `red`, `aro` y `peto`. Las etiquetas
+visuales pueden llevar tilde, como «Balón». La ejecución y la verificación de
+la carga en MySQL siguen pendientes.
 
 Se mantiene provisionalmente el formato `nombre` + `cantidad` ya acordado con React. Cualquier cambio a identificadores numéricos deberá coordinarse con Iván y Josele.
 

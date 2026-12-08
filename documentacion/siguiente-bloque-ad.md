@@ -22,15 +22,22 @@ referencias está en [Persistencia JDBC](persistencia-jdbc.md).
 
 ## Siguiente trabajo de AD
 
-1. Confirmar con Guille y Josele el catálogo definitivo. La propuesta inicial
-   incluye `balon`, `cono`, `red`, `aro` y `peto`. El
-   [SQL del catálogo](../base-datos/02_catalogo_materiales.sql) sigue como
-   BORRADOR y permanece sin ejecutar.
-2. Tras la confirmación, preparar la carga en MySQL. Antes de cargar, verificar
-   la base activa, revisar los nombres existentes y su `HEX(nombre)` para
-   identificar diferencias de mayúsculas, tildes o espacios, y comprobar las
-   referencias en `ejercicio_material`. Si hay variantes, acordar cómo
-   tratarlas. No borrar ni renombrar datos ni automatizar esta carga.
+Guille y Josele aprobaron el 08/12/2026 los valores exactos `balon`, `cono`,
+`red`, `aro` y `peto`. Esos valores se usan en JSON. En pantalla se puede
+mostrar la etiqueta «Balón».
+
+El [SQL de carga](../base-datos/02_catalogo_materiales.sql) para una base
+existente y la [instalación completa](../base-datos/03_instalacion_volleycoach.sql)
+desde cero están preparados. La carga y su verificación en la base de destino
+siguen pendientes.
+
+1. Comprobar la base activa con `SELECT DATABASE()`, revisar nombres existentes
+   y `HEX(nombre)` y comprobar las referencias en `ejercicio_material`. Si hay
+   variantes de mayúsculas, tildes o espacios, resolver expresamente cómo
+   tratarlas antes de cargar.
+2. Ejecutar `02_catalogo_materiales.sql` en la base revisada. El script añade
+   filas y conserva los datos existentes. Verificar los cinco nombres exactos
+   y sus referencias después de la carga.
 
 ## Pendientes de integración
 

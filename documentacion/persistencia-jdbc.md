@@ -73,13 +73,24 @@ No crea tablas ni elimina filas ajenas. Prueba orden, existente/inexistente, nul
 mayúsculas, tildes, espacios y variante almacenada. Lista vacía y errores SQL
 se prueban unitariamente, sin exigir vaciar datos existentes.
 
-El [borrador del catálogo](../base-datos/02_catalogo_materiales.sql) permanece
-sin ejecutar y queda fuera de estas pruebas. Los valores iniciales son
-`balon`, `cono`, `red`, `aro` y `peto`. AD confirmará la lista definitiva
-con Guille y Josele antes de preparar la carga compartida. Antes de cargar,
-se revisarán los nombres existentes, incluidas diferencias de mayúsculas,
-tildes y espacios, y sus referencias. No borrar ni renombrar datos.
-
 El wrapper del backend integrado es la ruta principal de validación.
 [validar-ad.ps1](../backend/validar-ad.ps1) es una herramienta histórica que
 trabaja sobre una copia temporal.
+
+## Carga de materiales en MySQL
+
+Guille y Josele aprobaron el 08/12/2026 los cinco valores exactos `balon`,
+`cono`, `red`, `aro` y `peto`. El valor JSON es `"balon"`. La etiqueta
+visual puede ser «Balón».
+
+El [script de carga](../base-datos/02_catalogo_materiales.sql) está preparado
+para el esquema existente y queda fuera de las pruebas aisladas. La
+[instalación completa](../base-datos/03_instalacion_volleycoach.sql) es una
+alternativa desde cero. La carga y su verificación en la base de destino
+siguen pendientes.
+
+Antes de ejecutar `02`, comprobar `SELECT DATABASE()`, revisar `nombre` y
+`HEX(nombre)` y revisar las referencias en `ejercicio_material`. Resolver
+expresamente cualquier variante de mayúsculas, tildes o espacios. El script
+inserta únicamente valores que falten según la collation de la columna.
+Después de cargar, verificar los cinco nombres exactos y sus referencias.

@@ -27,9 +27,14 @@ archivo y consultar las referencias necesarias.
   `MaterialController` con `@RestController` para `GET /api/materiales`.
   La corrección de CORS establece `http://localhost:5173` como origen
   predeterminado del frontend.
-- El [borrador SQL](../base-datos/02_catalogo_materiales.sql) sigue sin
-  ejecutarse. Contiene los cinco valores iniciales `balon`, `cono`, `red`,
-  `aro` y `peto`, pendientes de confirmación.
+- Guille y Josele aprobaron el 08/12/2026 los cinco valores exactos del
+  catálogo: `balon`, `cono`, `red`, `aro` y `peto`. Son los valores del
+  contrato JSON. Las etiquetas visuales pueden llevar tilde.
+- Están preparados el [SQL de carga](../base-datos/02_catalogo_materiales.sql)
+  para un esquema existente y la
+  [instalación completa](../base-datos/03_instalacion_volleycoach.sql) para una
+  base nueva. La carga sigue pendiente de ejecución y verificación en la base
+  de destino.
 
 ## Reparto vigente y límites
 
@@ -86,14 +91,14 @@ Log local ignorado: backend/maven-material-test.log.
 
 ## Próximo paso y decisiones pendientes
 
-1. Confirmar con Guille y Josele la lista definitiva del catálogo. Los cinco
-   valores del borrador son el punto de partida.
-2. Tras la confirmación, preparar la carga en MySQL. Antes de una futura carga,
-   comprobar la base activa con `SELECT DATABASE()`, revisar nombres existentes
-   y `HEX(nombre)` para distinguir mayúsculas, tildes y espacios, incluidos los
-   finales, y comprobar las referencias de `ejercicio_material`. Si hay
-   variantes, acordar cómo tratarlas antes de cargar. No borrar ni renombrar
-   datos. El borrador evita duplicados según la collation.
+1. Seleccionar la base de destino y comprobarla con `SELECT DATABASE()`.
+   Revisar los nombres existentes y `HEX(nombre)` para distinguir mayúsculas,
+   tildes y espacios, incluidos los finales, y revisar las referencias en
+   `ejercicio_material`. Resolver expresamente cualquier variante antes de
+   cargar. El script de carga conserva los datos existentes.
+2. Ejecutar `02_catalogo_materiales.sql` sobre el esquema existente y verificar
+   los cinco nombres exactos y sus referencias. Para una instalación desde cero,
+   seguir una de las rutas descritas en el [README de MySQL](../base-datos/README.md).
 3. Equipos, categorías y sesiones requieren contrato posterior antes de SQL.
    Las sesiones conservarán copia histórica de ejercicios; no inventar atributos.
 
@@ -114,6 +119,6 @@ ejercicio_material. No insertar materiales automáticamente desde ejercicios.
 
 - [Siguiente bloque de AD](siguiente-bloque-ad.md)
 - [Persistencia JDBC](persistencia-jdbc.md)
-- [Esquema MySQL](../base-datos/01_esquema.sql)
+- [Scripts MySQL y rutas de instalación](../base-datos/README.md)
 - [Contrato de autenticación](contrato-autenticacion.md)
 - [Contrato de ejercicios](contrato-ejercicios.md)

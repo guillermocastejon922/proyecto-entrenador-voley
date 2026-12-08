@@ -1,29 +1,36 @@
--- BORRADOR: lista definitiva pendiente de confirmación con Guille y Josele.
--- NO ejecutar la carga compartida ni automatizar este archivo.
--- Antes de autorizarlo: revisar SELECT DATABASE() y
+-- Catálogo aprobado por Guille y Josele el 08/12/2026.
+-- Valores exactos: balon, cono, red, aro y peto.
+-- Carga pendiente de ejecución y verificación en la base de destino.
+-- Para un esquema existente, por ejemplo el creado con 01_esquema.sql.
+-- Seleccionar explícitamente la base de destino y ejecutar por separado
+-- estas consultas de revisión antes de iniciar la carga:
+-- SELECT DATABASE();
 -- SELECT nombre, HEX(nombre) FROM material ORDER BY nombre;
--- Si hay variantes de mayúsculas, tildes o espacios, detenerse y acordar
--- su tratamiento junto con sus FK. No borrar ni renombrar variantes.
--- Seleccionar explícitamente la base autorizada antes de ejecutar.
+-- SELECT ejercicio_id, material_nombre, HEX(material_nombre)
+-- FROM ejercicio_material ORDER BY ejercicio_id, material_nombre;
+-- Si hay variantes de mayúsculas, tildes o espacios, incluidos los finales,
+-- resolver expresamente su tratamiento y el de sus referencias antes de cargar.
+-- El script solo inserta filas. Ejecutarlo en un lote que se detenga ante errores.
 
 START TRANSACTION;
 
 INSERT INTO material (nombre)
-SELECT propuesta.nombre
+SELECT aprobado.nombre
 FROM (
     SELECT 'balon' AS nombre
     UNION ALL SELECT 'cono'
     UNION ALL SELECT 'red'
     UNION ALL SELECT 'aro'
     UNION ALL SELECT 'peto'
-) AS propuesta
+) AS aprobado
 WHERE NOT EXISTS (
     SELECT 1 FROM material AS existente
-    WHERE existente.nombre = propuesta.nombre
+    WHERE existente.nombre = aprobado.nombre
 );
 
 COMMIT;
 
--- La comparación anterior evita duplicados según la collation, pero NO
--- convierte nombres existentes al canónico. Ante error: ROLLBACK y revisar.
+-- La comparación usa la collation de material.nombre para evitar duplicados.
+-- Ante error, hacer ROLLBACK si la sesión sigue abierta y revisar la causa.
+-- Verificar que se encuentran los cinco nombres con los bytes aprobados.
 SELECT nombre, HEX(nombre) AS bytes_nombre FROM material ORDER BY nombre;

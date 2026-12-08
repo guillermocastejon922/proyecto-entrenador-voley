@@ -1,35 +1,42 @@
-# Bloque AD: catálogo de materiales
+# Catálogo de materiales
 
-Actualizado el 17/11/2026. Reparto y resultados completos en [CODEX_AD.md](CODEX_AD.md).
-Este estado sustituye las instrucciones antiguas de implementación.
+Actualizado el 08/12/2026. El estado general y el reparto están en
+[CODEX_AD.md](CODEX_AD.md).
 
-MaterialDAO ya existía y se conserva sin cambios:
-ArrayList<String> listar(); boolean existe(String nombre).
+## Estado tras la integración
 
-MaterialDAOImpl está implementado: listado ordenado, comparación binaria exacta
-de mayúsculas/tildes/espacios, false para null/inexistente, recursos cerrados y
-AccesoDatosException con causa SQL. Sin inserciones, normalizaciones, tablas nuevas
-ni bean Material. Se reutilizan material(nombre PK) y ejercicio_material.
-JSON conserva nombre+cantidad, sin ID numérico.
+`MaterialDAOImpl` y sus pruebas unitarias y de MySQL ya están implementados.
+El DAO reutiliza `material(nombre)`, lista los nombres ordenados y comprueba su
+igualdad exacta, incluidas mayúsculas, tildes y espacios. Los ejercicios
+conservan nombre y cantidad en el JSON y reutilizan `ejercicio_material`.
 
-AD entrega DAO, pruebas y borrador SQL. Guille se encarga de integración en
-PersistenciaConfig, servicios, controladores y seguridad. MaterialService y
-MaterialController ya existen; no duplicarlos ni editarlos desde AD.
-Josele mantiene React, que consultará la API. La fuente del catálogo será MySQL.
+`origin/integracion-06-12` registra el DAO y `MaterialService`, activa
+`MaterialController` para `GET /api/materiales` y corrige el origen CORS
+predeterminado a `http://localhost:5173`.
 
-base-datos/02_catalogo_materiales.sql está preparado y NO se ha ejecutado.
-Propuesta: balon, cono, red, aro y peto; etiquetas visuales con tildes si procede.
-Lista definitiva y carga compartida pendientes de confirmación por Guille/Josele.
-Antes de cargar: revisar base activa, nombres y HEX(nombre). Ante variantes,
-acordar su tratamiento con sus FK; no borrar ni renombrar variantes.
-No automatizar la carga al arrancar ni ejecutarla en pruebas sobre volleycoach.
+Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
+comprobaciones con Postman y MySQL de autenticación, CRUD de ejercicios y
+materiales para la integración del 06/12/2026. La ejecución local anterior, del
+17/11/2026, registró **106 correctas y 15 omitidas**. El detalle de ambas
+referencias está en [Persistencia JDBC](persistencia-jdbc.md).
 
-Resultado local: 106 correctas, 0 fallidas/errores y 15 omitidas; incluye 8 unitarias
-nuevas correctas. Las 8 nuevas MySQL y las 7 anteriores requieren configuración
-externa de volleycoach_test y RUN_MYSQL_TESTS=true, ausentes en esta ejecución.
-Las 101 comunicadas por Guille son un resultado suyo, no de esta ejecución.
+## Siguiente trabajo de AD
 
-Siguiente paso: Guille integra el DAO; ejecutar las pruebas MySQL pendientes y
-confirmar la lista antes de cualquier carga compartida.
-Entrega con commit/push a ivan, sin merge a main ni PR automático.
+1. Confirmar con Guille y Josele el catálogo definitivo. La propuesta inicial
+   incluye `balon`, `cono`, `red`, `aro` y `peto`. El
+   [SQL del catálogo](../base-datos/02_catalogo_materiales.sql) sigue como
+   BORRADOR y permanece sin ejecutar.
+2. Tras la confirmación, preparar la carga en MySQL. Antes de cargar, verificar
+   la base activa, revisar los nombres existentes y su `HEX(nombre)` para
+   identificar diferencias de mayúsculas, tildes o espacios, y comprobar las
+   referencias en `ejercicio_material`. Si hay variantes, acordar cómo
+   tratarlas. No borrar ni renombrar datos ni automatizar esta carga.
+
+## Pendientes de integración
+
+- Guille se ocupa de comprobar la pertenencia exacta al catálogo en
+  `EjercicioService` al crear y editar. La validación común actual detecta
+  duplicados de material, pero no usa `MaterialService.existe`.
+- Josele se ocupa de conectar la biblioteca y el selector al catálogo de la API.
+
 Equipos, categorías y sesiones esperan un contrato posterior; no crear sus tablas.

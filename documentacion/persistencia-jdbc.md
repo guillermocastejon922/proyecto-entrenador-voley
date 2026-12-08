@@ -1,6 +1,6 @@
 # Persistencia JDBC: estado y ejecución
 
-Actualizado el 17/11/2026. Instrucciones vigentes y reparto en [CODEX_AD.md](CODEX_AD.md).
+Actualizado el 08/12/2026. Instrucciones vigentes y reparto en [CODEX_AD.md](CODEX_AD.md).
 
 ## Implementado
 
@@ -23,15 +23,32 @@ en ambos operandos para distinguir mayúsculas, tildes y espacios finales.
 Null devuelve false sin conectar; sin inserciones ni normalización automática.
 AccesoDatosException conserva la causa SQL.
 
-Guille mantiene integración Spring, servicios, controladores y seguridad.
-MaterialService y MaterialController ya existen; queda registrar MaterialDAOImpl
-en PersistenciaConfig y validar el flujo. AD no modifica esos archivos.
-No considerar probado el flujo completo por pasar pruebas con mocks.
+Las pruebas `MaterialDAOTest` y `MaterialMySqlTest` ya están implementadas.
+
+`origin/integracion-06-12` registra `MaterialDAOImpl` como bean `MaterialDAO`
+en `PersistenciaConfig`, registra `MaterialService`, activa
+`MaterialController` para `GET /api/materiales` y fija el origen CORS
+predeterminado en `http://localhost:5173`.
+
+Guille mantiene la integración Spring, los servicios, los controladores y la
+seguridad. Tiene pendiente validar la pertenencia exacta al catálogo en
+`EjercicioService` al crear y editar. La validación común comprueba duplicados
+de material y no consulta `MaterialService.existe`. Josele se ocupa de
+conectar la biblioteca y el selector al catálogo de la API.
+
+## Pruebas comunicadas por Guille con la integración del 06/12/2026
+
+Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
+comprobaciones de autenticación, CRUD de ejercicios y materiales con Postman
+y MySQL. La actualización documental se verificó por revisión del código.
 
 ## Ejecución local del 17/11/2026
 
-Comando desde backend, Java Corretto 21.0.13:
+Comando desde `backend` con Java Corretto 21.0.13.
+
+~~~powershell
 .\mvnw.cmd '-Dmaven.repo.local=C:\Users\Lenovo\.m2\repository' clean test
+~~~
 
 BUILD SUCCESS: 121 contabilizadas, **106 correctas, 0 fallidas, 0 errores,
 15 omitidas**. MaterialDAOTest aporta 8 correctas. MaterialMySqlTest (8) y
@@ -39,14 +56,14 @@ PersistenciaMySqlTest (7) omitidas: RUN_MYSQL_TESTS inactivo y DB_* ausentes.
 Informes en target/surefire-reports; log ignorado maven-material-test.log.
 Dos intentos previos no iniciaron pruebas por rutas/permisos de caché Maven,
 resueltos usando repositorio explícito y acceso autorizado.
-Las 101 comunicadas por Guille corresponden a otra ejecución.
+Este resultado local corresponde al código anterior a la integración.
 
-## MySQL: ejecución pendiente y aislamiento
+## Ejecución aislada de pruebas MySQL
 
 Configurar DB_URL=jdbc:mysql://localhost:3306/volleycoach_test, DB_USER y DB_PASSWORD
 fuera de Git, con usuario exclusivo de test. Activar RUN_MYSQL_TESTS=true y ejecutar
 el comando anterior. Los tests rechazan otra URL y comprueban catálogo activo.
-Instalar esquema solo si no existe, usando una copia revisada de 01_esquema.sql
+Instalar esquema solo si no existe, usando una copia revisada de [01_esquema.sql](../base-datos/01_esquema.sql)
 con destino volleycoach_test; nunca ejecutar la instalación sobre tablas existentes.
 
 PersistenciaMySqlTest crea datos únicos y elimina solo sus propias filas.
@@ -56,8 +73,13 @@ No crea tablas ni elimina filas ajenas. Prueba orden, existente/inexistente, nul
 mayúsculas, tildes, espacios y variante almacenada. Lista vacía y errores SQL
 se prueban unitariamente, sin exigir vaciar datos existentes.
 
-No usar volleycoach ni ejecutar el borrador 02_catalogo_materiales.sql en estas
-pruebas. La lista definitiva y la carga compartida requieren confirmación.
-No borrar/renombrar variantes automáticamente. Próximos pasos en CODEX_AD.md.
-backend/validar-ad.ps1 es una herramienta histórica sobre copia temporal;
-el wrapper del backend integrado es la ruta principal de validación.
+El [borrador del catálogo](../base-datos/02_catalogo_materiales.sql) permanece
+sin ejecutar y queda fuera de estas pruebas. Los valores iniciales son
+`balon`, `cono`, `red`, `aro` y `peto`. AD confirmará la lista definitiva
+con Guille y Josele antes de preparar la carga compartida. Antes de cargar,
+se revisarán los nombres existentes, incluidas diferencias de mayúsculas,
+tildes y espacios, y sus referencias. No borrar ni renombrar datos.
+
+El wrapper del backend integrado es la ruta principal de validación.
+[validar-ad.ps1](../backend/validar-ad.ps1) es una herramienta histórica que
+trabaja sobre una copia temporal.

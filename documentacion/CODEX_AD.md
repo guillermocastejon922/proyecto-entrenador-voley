@@ -1,14 +1,12 @@
-# VolleyCoach: instrucciones vigentes de Acceso a Datos
+# Acceso a Datos en VolleyCoach
 
-Actualizado el 17/11/2026. Sustituye instrucciones anteriores que contradigan el
-último reparto de Guille y el encargo del usuario. El historial queda en Git.
-Al iniciar una tarea AD, leer este archivo y después las referencias necesarias.
+Actualizado el 08/12/2026. Al iniciar una tarea de Acceso a Datos, leer este
+archivo y consultar las referencias necesarias.
 
-## Estado real: completado
+## Estado actual
 
-- Rama ivan: estado inicial limpio. Fetch e incorporación de origin/ivan
-  (876276d) y origin/guille (ac3a328) mediante fast-forward, sin conflictos
-  ni pérdida de trabajo. No se ha fusionado main ni abierto un PR.
+- `ivan` incorpora `origin/integracion-06-12` en `9b8b1e5` mediante
+  fast-forward, sin conflictos.
 - El backend, driver MySQL, ConexionBD, EntrenadorDAO/Impl, EjercicioDAO/Impl
   y excepciones ya existen; no duplicarlos.
 - MaterialDAO ya existía y se ha reutilizado sin cambiar sus firmas:
@@ -20,36 +18,47 @@ Al iniciar una tarea AD, leer este archivo y después las referencias necesarias
   independiente de la collation. Null devuelve false sin conectar.
   Sin inserciones ni normalizaciones. Error SQL -> AccesoDatosException
   conservando la causa. No hay bean Material ni tablas nuevas.
-- Añadidas 8 pruebas unitarias y 8 pruebas MySQL para materiales.
+- `MaterialDAOImpl` cuenta con 8 pruebas unitarias y 8 pruebas MySQL.
   Las MySQL insertan nombres únicos dentro de una transacción revertida:
   no borran datos ajenos ni exigen vaciar el catálogo existente.
   Lista vacía y errores SQL se comprueban con mocks.
-- Preparado base-datos/02_catalogo_materiales.sql como BORRADOR con balon,
-  cono, red, aro y peto. No ejecutado; no se ha modificado ninguna BD.
-- Creado AGENTS.md en la raíz (no existía), indicando leer este archivo.
+- La integración registra `MaterialDAOImpl` como bean `MaterialDAO` en
+  `PersistenciaConfig`, registra `MaterialService` con `@Service` y activa
+  `MaterialController` con `@RestController` para `GET /api/materiales`.
+  La corrección de CORS establece `http://localhost:5173` como origen
+  predeterminado del frontend.
+- El [borrador SQL](../base-datos/02_catalogo_materiales.sql) sigue sin
+  ejecutarse. Contiene los cinco valores iniciales `balon`, `cono`, `red`,
+  `aro` y `peto`, pendientes de confirmación.
 
 ## Reparto vigente y límites
 
-AD (Iván): SQL, conexión, DAO, transacciones y pruebas de persistencia.
-Guille: integración Spring, servicios, controladores, HTTP, seguridad y BCrypt.
-Josele: React. Explicar en español, Java clásico, sin JPA/Hibernate.
-
-No modificar PersistenciaConfig.java, servicios (AuthService, EjercicioService,
-MaterialService), controladores (AuthController, EjercicioController,
-MaterialController) ni seguridad (incluido SecurityConfig). No modificar frontend
-ni duplicar la integración en otras clases. Solo se han recibido sus cambios
-al incorporar origin/guille; no se han editado desde AD.
-MaterialService y MaterialController ya existen; Guille completa el registro de
-MaterialDAOImpl como MaterialDAO en PersistenciaConfig y valida la integración.
-No añadir tablas ni bean Material para este bloque.
+- **Iván (AD)** se ocupa de SQL, conexión, DAO, transacciones y pruebas de
+  persistencia. Los cambios de AD en este bloque se limitan a ese ámbito y su
+  documentación. Se usan Java, JDBC y las tablas existentes.
+- **Guille** mantiene la integración Spring, `PersistenciaConfig`, servicios,
+  controladores, HTTP y seguridad. Queda a su cargo validar la pertenencia
+  exacta al catálogo en `EjercicioService` al crear y editar. Ambos flujos
+  llaman a `validarReglas`, que normaliza el nombre para detectar duplicados
+  y actualmente no consulta `MaterialService.existe`.
+- **Josele** mantiene React y se ocupa de conectar la biblioteca y el selector
+  al catálogo de la API. Sus opciones de material aún proceden del catálogo
+  local del frontend.
 
 Trabajar en ivan, conservar cambios locales y hacer fetch antes de integrar.
 Sin reset --hard ni elegir ramas enteras a ciegas ante conflictos.
-Este encargo autoriza commit y push a ivan; no merge a main ni apertura de PR.
+La integración y la actualización de contexto se entregan en `ivan`.
 
-## Pruebas de esta ejecución
+## Pruebas comunicadas por Guille con la integración del 06/12/2026
 
-17/11/2026, Java Corretto 21.0.13, desde backend:
+Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
+comprobaciones de autenticación, CRUD de ejercicios y materiales con Postman y
+MySQL. Son resultados de Guille. Esta actualización se verificó mediante
+revisión del código y la documentación.
+
+## Historial de pruebas locales del 17/11/2026
+
+Comando desde `backend` con Java Corretto 21.0.13.
 
 ~~~powershell
 $env:JAVA_HOME = 'C:\Users\Lenovo\.jdks\corretto-21.0.13'
@@ -75,24 +84,17 @@ Log local ignorado: backend/maven-material-test.log.
   defecto C:\.m2\repository y permisos sobre los bloqueos de la caché del usuario.
   Resuelto con repositorio explícito y acceso autorizado para ejecutar Maven.
 
-Las **101 pruebas comunicadas por Guille son de su ejecución**, no de esta.
-No atribuir aquí resultados históricos de otros commits.
-Pendientes: comparación sobre MySQL real y flujo React -> HTTP -> MySQL.
-
 ## Próximo paso y decisiones pendientes
 
-1. Comunicar el commit de ivan y resultados a Guille; él integra el DAO en Spring
-   y comprueba API y validación de materiales en servicios.
-2. Con acceso a un esquema existente volleycoach_test, configurar externamente
-   DB_URL=jdbc:mysql://localhost:3306/volleycoach_test, DB_USER y DB_PASSWORD,
-   activar RUN_MYSQL_TESTS=true y ejecutar el mismo comando Maven.
-   Los tests verifican URL y catálogo antes de escribir.
-   No ejecutar 01_esquema.sql sobre tablas existentes ni usar volleycoach.
-3. Guille/Josele deben confirmar la lista definitiva antes de cargar el catálogo
-   compartido. Revisar SELECT DATABASE(), nombres y HEX(nombre); ante variantes,
-   acordar su tratamiento junto con sus FK. No borrar ni renombrar automáticamente.
-   El borrador evita duplicados por collation, pero no corrige variantes previas.
-4. Equipos, categorías y sesiones requieren contrato posterior antes de SQL.
+1. Confirmar con Guille y Josele la lista definitiva del catálogo. Los cinco
+   valores del borrador son el punto de partida.
+2. Tras la confirmación, preparar la carga en MySQL. Antes de una futura carga,
+   comprobar la base activa con `SELECT DATABASE()`, revisar nombres existentes
+   y `HEX(nombre)` para distinguir mayúsculas, tildes y espacios, incluidos los
+   finales, y comprobar las referencias de `ejercicio_material`. Si hay
+   variantes, acordar cómo tratarlas antes de cargar. No borrar ni renombrar
+   datos. El borrador evita duplicados según la collation.
+3. Equipos, categorías y sesiones requieren contrato posterior antes de SQL.
    Las sesiones conservarán copia histórica de ejercicios; no inventar atributos.
 
 ## Contratos que se conservan
@@ -108,5 +110,10 @@ IDs tras commit; conservar transacciones y filtro por propietario.
 Esquema: entrenador, ejercicio, objetivo, ejercicio_objetivo, material y
 ejercicio_material. No insertar materiales automáticamente desde ejercicios.
 
-Referencias: siguiente-bloque-ad.md, persistencia-jdbc.md, 01_esquema.sql,
-contrato-autenticacion.md y contrato-ejercicios.md.
+## Referencias
+
+- [Siguiente bloque de AD](siguiente-bloque-ad.md)
+- [Persistencia JDBC](persistencia-jdbc.md)
+- [Esquema MySQL](../base-datos/01_esquema.sql)
+- [Contrato de autenticación](contrato-autenticacion.md)
+- [Contrato de ejercicios](contrato-ejercicios.md)

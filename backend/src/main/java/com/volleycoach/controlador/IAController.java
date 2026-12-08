@@ -1,6 +1,8 @@
 package com.volleycoach.controlador;
 
 import com.volleycoach.dto.GenerarEjercicioDTO;
+import com.volleycoach.dto.GenerarEntrenamientoDTO;
+import com.volleycoach.dto.EntrenamientoGeneradoDTO;
 import com.volleycoach.modelo.beans.Ejercicio;
 import com.volleycoach.modelo.procesos.IAService;
 
@@ -17,18 +19,25 @@ public class IAController {
 
     private final IAService iaService;
 
-    // Spring inyecta nuestro servicio de inteligencia artificial.
     public IAController(IAService iaService) {
         this.iaService = iaService;
     }
 
-    // POST /api/ia/ejercicios
-    // Genera una propuesta de ejercicio mediante IA.
+    // Generar un ejercicio mediante inteligencia artificial.
     @PostMapping("/ejercicios")
     public Ejercicio generarEjercicio(
             @Valid @RequestBody GenerarEjercicioDTO datos) {
 
         return iaService.generarEjercicio(
+                datos.getIndicaciones());
+    }
+
+    // Generar un entrenamiento completo mediante IA.
+    @PostMapping("/entrenamientos")
+    public EntrenamientoGeneradoDTO generarEntrenamiento(
+            @Valid @RequestBody GenerarEntrenamientoDTO datos) {
+
+        return iaService.generarEntrenamiento(
                 datos.getIndicaciones());
     }
 }

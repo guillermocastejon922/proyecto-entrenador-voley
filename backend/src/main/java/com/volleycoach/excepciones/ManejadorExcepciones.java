@@ -17,99 +17,115 @@ import com.volleycoach.modelo.dao.AccesoDatosException;
 @RestControllerAdvice
 public class ManejadorExcepciones {
 
-    // CASO 1: Errores detectados por las anotaciones
-    // de validación, como @NotBlank, @Min y @Pattern.
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> manejarValidaciones(
-            MethodArgumentNotValidException excepcion) {
+        // CASO 1: Errores detectados por las anotaciones
+        // de validación, como @NotBlank, @Min y @Pattern.
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<Map<String, Object>> manejarValidaciones(
+                        MethodArgumentNotValidException excepcion) {
 
-        Map<String, String> errores = new LinkedHashMap<>();
+                Map<String, String> errores = new LinkedHashMap<>();
 
-        // Recorremos los campos que no cumplen las reglas.
-        for (FieldError error : excepcion.getBindingResult().getFieldErrors()) {
+                // Recorremos los campos que no cumplen las reglas.
+                for (FieldError error : excepcion.getBindingResult().getFieldErrors()) {
 
-            errores.putIfAbsent(
-                    error.getField(),
-                    error.getDefaultMessage());
+                        errores.putIfAbsent(
+                                        error.getField(),
+                                        error.getDefaultMessage());
+                }
+
+                // Construimos la respuesta acordada.
+                Map<String, Object> respuesta = new LinkedHashMap<>();
+
+                respuesta.put("codigo", "DATOS_INVALIDOS");
+                respuesta.put("mensaje", "Revisa los datos enviados.");
+                respuesta.put("errores", errores);
+
+                return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
         }
 
-        // Construimos la respuesta acordada.
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        // CASO 2: Errores de negocio detectados
+        // por nuestro EjercicioService.
+        @ExceptionHandler(DatosInvalidosException.class)
+        public ResponseEntity<Map<String, Object>> manejarDatosInvalidos(
+                        DatosInvalidosException excepcion) {
 
-        respuesta.put("codigo", "DATOS_INVALIDOS");
-        respuesta.put("mensaje", "Revisa los datos enviados.");
-        respuesta.put("errores", errores);
+                Map<String, Object> respuesta = new LinkedHashMap<>();
 
-        return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
-    }
+                respuesta.put("codigo", "DATOS_INVALIDOS");
+                respuesta.put("mensaje", excepcion.getMessage());
+                respuesta.put("errores", excepcion.getErrores());
 
-    // CASO 2: Errores de negocio detectados
-    // por nuestro EjercicioService.
-    @ExceptionHandler(DatosInvalidosException.class)
-    public ResponseEntity<Map<String, Object>> manejarDatosInvalidos(
-            DatosInvalidosException excepcion) {
+                return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
+        }
 
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        // CASO 3: JSON incorrecto, incompleto sintácticamente
+        // o con tipos de datos incompatibles.
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<Map<String, Object>> manejarJsonIncorrecto(
+                        HttpMessageNotReadableException excepcion) {
 
-        respuesta.put("codigo", "DATOS_INVALIDOS");
-        respuesta.put("mensaje", excepcion.getMessage());
-        respuesta.put("errores", excepcion.getErrores());
+                Map<String, String> errores = new LinkedHashMap<>();
 
-        return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
-    }
+                // No mostramos detalles técnicos internos de Spring.
+                errores.put(
+                                "json",
+                                "El contenido enviado no tiene un formato JSON válido.");
 
-    // CASO 3: JSON incorrecto, incompleto sintácticamente
-    // o con tipos de datos incompatibles.
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> manejarJsonIncorrecto(
-            HttpMessageNotReadableException excepcion) {
+                Map<String, Object> respuesta = new LinkedHashMap<>();
 
-        Map<String, String> errores = new LinkedHashMap<>();
+                respuesta.put("codigo", "DATOS_INVALIDOS");
+                respuesta.put("mensaje", "Revisa los datos enviados.");
+                respuesta.put("errores", errores);
 
-        // No mostramos detalles técnicos internos de Spring.
-        errores.put(
-                "json",
-                "El contenido enviado no tiene un formato JSON válido.");
+                return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
+        }
 
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        // CASO 4: El correo electrónico ya está registrado.
+        @ExceptionHandler(EmailDuplicadoException.class)
+        public ResponseEntity<Map<String, Object>> manejarEmailDuplicado(
+                        EmailDuplicadoException excepcion) {
 
-        respuesta.put("codigo", "DATOS_INVALIDOS");
-        respuesta.put("mensaje", "Revisa los datos enviados.");
-        respuesta.put("errores", errores);
+                Map<String, Object> respuesta = new LinkedHashMap<>();
 
-        return new ResponseEntity<>(respuesta, HttpStatus.BAD_REQUEST);
-    }
+                respuesta.put("codigo", "EMAIL_DUPLICADO");
+                respuesta.put("mensaje", "El correo ya está registrado.");
+                respuesta.put("errores", Map.of(
+                                "email", "Ya existe una cuenta con este correo."));
 
-    // CASO 4: El correo electrónico ya está registrado.
-    @ExceptionHandler(EmailDuplicadoException.class)
-    public ResponseEntity<Map<String, Object>> manejarEmailDuplicado(
-            EmailDuplicadoException excepcion) {
+                // HTTP 409: conflicto con un recurso existente.
+                return new ResponseEntity<>(respuesta, HttpStatus.CONFLICT);
+        }
 
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        // CASO 5: Error interno de acceso a la base de datos.
+        @ExceptionHandler(AccesoDatosException.class)
+        public ResponseEntity<Map<String, Object>> manejarAccesoDatos(
+                        AccesoDatosException excepcion) {
 
-        respuesta.put("codigo", "EMAIL_DUPLICADO");
-        respuesta.put("mensaje", "El correo ya está registrado.");
-        respuesta.put("errores", Map.of(
-                "email", "Ya existe una cuenta con este correo."));
+                Map<String, Object> respuesta = new LinkedHashMap<>();
 
-        // HTTP 409: conflicto con un recurso existente.
-        return new ResponseEntity<>(respuesta, HttpStatus.CONFLICT);
-    }
+                respuesta.put("codigo", "ERROR_INTERNO");
+                respuesta.put("mensaje",
+                                "No se pudo completar la operación.");
+                respuesta.put("errores", Map.of());
 
-    // CASO 5: Error interno de acceso a la base de datos.
-    @ExceptionHandler(AccesoDatosException.class)
-    public ResponseEntity<Map<String, Object>> manejarAccesoDatos(
-            AccesoDatosException excepcion) {
+                // No devolvemos información interna de MySQL al cliente.
+                return new ResponseEntity<>(
+                                respuesta, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
 
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        // CASO 6: Errores durante la generación mediante IA.
+        @ExceptionHandler(IAException.class)
+        public ResponseEntity<Map<String, Object>> manejarErrorIA(
+                        IAException excepcion) {
 
-        respuesta.put("codigo", "ERROR_INTERNO");
-        respuesta.put("mensaje",
-                "No se pudo completar la operación.");
-        respuesta.put("errores", Map.of());
+                Map<String, Object> respuesta = new LinkedHashMap<>();
 
-        // No devolvemos información interna de MySQL al cliente.
-        return new ResponseEntity<>(
-                respuesta, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+                respuesta.put("codigo", "ERROR_IA");
+                respuesta.put("mensaje", excepcion.getMessage());
+                respuesta.put("errores", Map.of());
+
+                return new ResponseEntity<>(
+                                respuesta, HttpStatus.SERVICE_UNAVAILABLE);
+        }
+
 }

@@ -83,14 +83,23 @@ Guille y Josele aprobaron el 08/12/2026 los cinco valores exactos `balon`,
 `cono`, `red`, `aro` y `peto`. El valor JSON es `"balon"`. La etiqueta
 visual puede ser «Balón».
 
-El [script de carga](../base-datos/02_catalogo_materiales.sql) está preparado
-para el esquema existente y queda fuera de las pruebas aisladas. La
-[instalación completa](../base-datos/03_instalacion_volleycoach.sql) es una
-alternativa desde cero. La carga y su verificación en la base de destino
-siguen pendientes.
+El usuario ejecutó la carga en su base `volleycoach` el 08/12/2026. La captura
+aportada muestra estos resultados de `HEX(nombre)`.
 
-Antes de ejecutar `02`, comprobar `SELECT DATABASE()`, revisar `nombre` y
-`HEX(nombre)` y revisar las referencias en `ejercicio_material`. Resolver
-expresamente cualquier variante de mayúsculas, tildes o espacios. El script
-inserta únicamente valores que falten según la collation de la columna.
-Después de cargar, verificar los cinco nombres exactos y sus referencias.
+| Nombre | `HEX(nombre)` |
+|---|---|
+| `aro` | `61726F` |
+| `balon` | `62616C6F6E` |
+| `cono` | `636F6E6F` |
+| `peto` | `7065746F` |
+| `red` | `726564` |
+
+La verificación documentada procede de esa captura y se limita a la base del
+usuario. El estado de la carga en las bases de Guille, Josele y
+`volleycoach_test` queda sin verificar aquí.
+
+El [script de carga](../base-datos/02_catalogo_materiales.sql) se reutiliza
+sobre un esquema existente y queda fuera de las pruebas aisladas. La
+[instalación completa](../base-datos/03_instalacion_volleycoach.sql) es una
+alternativa desde cero. Las comprobaciones para cada destino están descritas
+en el [README de MySQL](../base-datos/README.md).

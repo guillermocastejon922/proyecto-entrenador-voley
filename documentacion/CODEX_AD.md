@@ -33,8 +33,9 @@ archivo y consultar las referencias necesarias.
 - Están preparados el [SQL de carga](../base-datos/02_catalogo_materiales.sql)
   para un esquema existente y la
   [instalación completa](../base-datos/03_instalacion_volleycoach.sql) para una
-  base nueva. La carga sigue pendiente de ejecución y verificación en la base
-  de destino.
+  base nueva. El usuario cargó el catálogo en su base `volleycoach` el
+  08/12/2026. Los [resultados de la captura](persistencia-jdbc.md#carga-de-materiales-en-mysql)
+  acreditan los cinco nombres y sus bytes en esa base.
 
 ## Reparto vigente y límites
 
@@ -91,14 +92,12 @@ Log local ignorado: backend/maven-material-test.log.
 
 ## Próximo paso y decisiones pendientes
 
-1. Seleccionar la base de destino y comprobarla con `SELECT DATABASE()`.
-   Revisar los nombres existentes y `HEX(nombre)` para distinguir mayúsculas,
-   tildes y espacios, incluidos los finales, y revisar las referencias en
-   `ejercicio_material`. Resolver expresamente cualquier variante antes de
-   cargar. El script de carga conserva los datos existentes.
-2. Ejecutar `02_catalogo_materiales.sql` sobre el esquema existente y verificar
-   los cinco nombres exactos y sus referencias. Para una instalación desde cero,
-   seguir una de las rutas descritas en el [README de MySQL](../base-datos/README.md).
+1. Guille debe validar la pertenencia exacta al catálogo al crear y editar
+   ejercicios. Josele debe conectar la biblioteca y el selector al catálogo
+   de la API.
+2. Para preparar otro entorno, seguir la ruta del
+   [README de MySQL](../base-datos/README.md) que corresponda a esa base y
+   comprobar la carga allí.
 3. Equipos, categorías y sesiones requieren contrato posterior antes de SQL.
    Las sesiones conservarán copia histórica de ejercicios; no inventar atributos.
 

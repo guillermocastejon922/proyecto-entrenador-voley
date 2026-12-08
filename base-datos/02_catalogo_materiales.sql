@@ -1,7 +1,7 @@
 -- Catálogo aprobado por Guille y Josele el 08/12/2026.
 -- Valores exactos: balon, cono, red, aro y peto.
--- Carga pendiente de ejecución y verificación en la base de destino.
--- Para un esquema existente, por ejemplo el creado con 01_esquema.sql.
+-- Script reutilizable para un esquema existente, por ejemplo el creado con
+-- 01_esquema.sql. El registro de cargas por entorno está en persistencia-jdbc.md.
 -- Seleccionar explícitamente la base de destino y ejecutar por separado
 -- estas consultas de revisión antes de iniciar la carga:
 -- SELECT DATABASE();

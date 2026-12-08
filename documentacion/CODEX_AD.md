@@ -55,12 +55,23 @@ Trabajar en ivan, conservar cambios locales y hacer fetch antes de integrar.
 Sin reset --hard ni elegir ramas enteras a ciegas ante conflictos.
 La integración y la actualización de contexto se entregan en `ivan`.
 
+## Batería completa ejecutada el 08/12/2026
+
+En `ivan`, sobre el commit `705c159d48a19af89ddd08e0f712013f1001d54e`,
+ejecutamos `clean test` con Java Corretto 21.0.13 y
+`RUN_MYSQL_TESTS=true`. Los 20 informes de Surefire registraron **121 pruebas
+totales, 121 correctas, 0 fallidas, 0 errores y 0 omitidas**.
+`MaterialMySqlTest` pasó 8 de 8 y `PersistenciaMySqlTest` pasó 7 de 7 en
+`volleycoach_test`, en una instancia MySQL 8.0.46 temporal y aislada.
+El comando y la preparación del esquema están en
+[Persistencia JDBC](persistencia-jdbc.md#batería-completa-ejecutada-el-08122026).
+El flujo completo de React queda fuera del alcance de esta ejecución.
+
 ## Pruebas comunicadas por Guille con la integración del 06/12/2026
 
 Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
 comprobaciones de autenticación, CRUD de ejercicios y materiales con Postman y
-MySQL. Son resultados de Guille. Esta actualización se verificó mediante
-revisión del código y la documentación.
+MySQL. Son resultados comunicados por Guille para aquella integración.
 
 ## Historial de pruebas locales del 17/11/2026
 

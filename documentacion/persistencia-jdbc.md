@@ -36,11 +36,44 @@ seguridad. Tiene pendiente validar la pertenencia exacta al catálogo en
 de material y no consulta `MaterialService.existe`. Josele se ocupa de
 conectar la biblioteca y el selector al catálogo de la API.
 
+## Batería completa ejecutada el 08/12/2026
+
+Commit probado en `ivan` `705c159d48a19af89ddd08e0f712013f1001d54e`.
+Se ejecutó desde `backend` con Java Corretto 21.0.13 (build 21.0.13+10-LTS),
+Apache Maven 3.10.0 mediante el wrapper y `RUN_MYSQL_TESTS=true`. Se indicó
+el repositorio Maven local de Windows.
+
+~~~powershell
+.\mvnw.cmd '-Dmaven.repo.local=C:\Users\Lenovo\.m2\repository' clean test
+~~~
+
+Se preparó `volleycoach_test` en una instancia local temporal de MySQL
+8.0.46, con una copia de [01_esquema.sql](../base-datos/01_esquema.sql)
+adaptada al nombre de prueba. Un usuario temporal con permisos sobre ese
+esquema se configuró mediante variables del proceso. Antes de ejecutar la
+batería se verificaron la instancia, el catálogo activo, las seis tablas
+InnoDB, los siete objetivos y las cinco claves foráneas. Al finalizar se
+retiró la instancia temporal. La base de trabajo `volleycoach` quedó intacta.
+
+`BUILD SUCCESS` en 1 min 8 s. Totales de los 20 XML de
+`backend/target/surefire-reports`.
+
+| Batería | Total | Correctas | Fallidas | Errores | Omitidas |
+|---|---:|---:|---:|---:|---:|
+| Backend completo | 121 | 121 | 0 | 0 | 0 |
+| MaterialMySqlTest | 8 | 8 | 0 | 0 | 0 |
+| PersistenciaMySqlTest | 7 | 7 | 0 | 0 | 0 |
+
+Las dos filas MySQL forman parte del total. Se comprobó el listado y la
+igualdad exacta de nombres, así como las relaciones, el aislamiento por
+propietario y la reversión de operaciones JDBC. El flujo completo de React
+queda fuera de esta batería.
+
 ## Pruebas comunicadas por Guille con la integración del 06/12/2026
 
 Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
 comprobaciones de autenticación, CRUD de ejercicios y materiales con Postman
-y MySQL. La actualización documental se verificó por revisión del código.
+y MySQL. Son resultados comunicados por Guille para aquella integración.
 
 ## Ejecución local del 17/11/2026
 
@@ -62,7 +95,7 @@ Este resultado local corresponde al código anterior a la integración.
 
 Configurar DB_URL=jdbc:mysql://localhost:3306/volleycoach_test, DB_USER y DB_PASSWORD
 fuera de Git, con usuario exclusivo de test. Activar RUN_MYSQL_TESTS=true y ejecutar
-el comando anterior. Los tests rechazan otra URL y comprueban catálogo activo.
+el wrapper con `clean test`. Los tests rechazan otra URL y comprueban catálogo activo.
 Instalar esquema solo si no existe, usando una copia revisada de [01_esquema.sql](../base-datos/01_esquema.sql)
 con destino volleycoach_test; nunca ejecutar la instalación sobre tablas existentes.
 

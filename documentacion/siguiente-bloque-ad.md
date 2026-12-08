@@ -14,6 +14,15 @@ conservan nombre y cantidad en el JSON y reutilizan `ejercicio_material`.
 `MaterialController` para `GET /api/materiales` y corrige el origen CORS
 predeterminado a `http://localhost:5173`.
 
+## Pruebas del backend
+
+La ejecución completa del 08/12/2026 sobre `705c159` en `ivan` dio
+**121 pruebas correctas de 121, con 0 fallidas, 0 errores y 0 omitidas**.
+Incluye 8 de `MaterialMySqlTest` y 7 de `PersistenciaMySqlTest` contra
+`volleycoach_test` en una instancia temporal. La ejecución cubre el backend
+y deja pendiente la comprobación del flujo completo de React.
+[Comando e informes de Surefire](persistencia-jdbc.md#batería-completa-ejecutada-el-08122026).
+
 Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
 comprobaciones con Postman y MySQL de autenticación, CRUD de ejercicios y
 materiales para la integración del 06/12/2026. La ejecución local anterior, del

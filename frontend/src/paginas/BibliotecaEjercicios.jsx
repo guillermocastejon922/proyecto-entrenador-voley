@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
-import TarjetaEjercicio from "../componentes/TarjetaEjercicio";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { tipos, objetivos } from "../datos/catalogos";
+import { listarMateriales } from "../servicios/materiales";
 import FormularioEjercicio from "../componentes/FormularioEjercicio";
-import { tipos, objetivos, materiales } from "../datos/catalogos";
+import TarjetaEjercicio from "../componentes/TarjetaEjercicio";
 import "./BibliotecaEjercicios.css";
 import {
     confirmarEliminacion,
@@ -9,6 +10,11 @@ import {
     avisarExito,
 } from "../servicios/alertas";
 import SelectorCreacionEjercicio from "../componentes/SelectorCreacionEjercicio";
+import {
+    crearEjercicio,
+    actualizarEjercicio,
+    eliminarEjercicio as eliminarEjercicioAPI,
+} from "../servicios/ejercicios";
 
 const filtrosVacios = {
     texto: "",
@@ -40,6 +46,49 @@ export default function BibliotecaEjercicios({
 
     const cambiosFormulario = useRef(false);
     const confirmandoCambio = useRef(false);
+
+    const guardadoEnCurso = useRef(false);
+    const [guardando, setGuardando] = useState(false);
+    const [errorGuardado, setErrorGuardado] = useState("");
+    const [errorListado, setErrorListado] = useState("");
+
+    const [materiales, setMateriales] = useState([]);
+    const [cargandoMateriales, setCargandoMateriales] = useState(true);
+    const [errorMateriales, setErrorMateriales] = useState("");
+    const [intentoMateriales, setIntentoMateriales] = useState(0);
+
+    useEffect(() => {
+        let activo = true;
+
+        async function cargarMateriales() {
+            setCargandoMateriales(true);
+            setErrorMateriales("");
+
+            try {
+                const catalogo = await listarMateriales();
+
+                if (activo) {
+                    setMateriales(catalogo);
+                }
+            } catch (error) {
+                if (activo) {
+                    setErrorMateriales(
+                        error.message || "No se pudieron cargar los materiales."
+                    );
+                }
+            } finally {
+                if (activo) {
+                    setCargandoMateriales(false);
+                }
+            }
+        }
+
+        cargarMateriales();
+
+        return () => {
+            activo = false;
+        };
+    }, [intentoMateriales]);
 
     const registrarCambios = useCallback((hayCambios) => {
         cambiosFormulario.current = Boolean(hayCambios);
@@ -99,6 +148,7 @@ export default function BibliotecaEjercicios({
         }
 
         setMostrarSelector(false);
+        setErrorGuardado("");
         setEjercicioEnEdicion(ejercicio);
         setMostrarFormulario(true);
 
@@ -117,65 +167,100 @@ export default function BibliotecaEjercicios({
         setEjercicioEnEdicion(null);
     }
 
-    function guardarEjercicio(datos) {
-        if (ejercicioEnEdicion) {
-            setEjercicios((anteriores) =>
-                anteriores.map((ejercicio) =>
-                    ejercicio.id === ejercicioEnEdicion.id
-                        ? { ...datos, id: ejercicio.id }
-                        : ejercicio
-                )
-            );
-            void avisarExito("Ejercicio actualizado en la biblioteca de prueba.");
-        } else {
-            // Identificador exclusivo del modo de prueba.
-            const nuevo = { ...datos, id: crypto.randomUUID() };
-            setEjercicios((anteriores) => [...anteriores, nuevo]);
-            void avisarExito("Ejercicio creado en la biblioteca de prueba.");
-        }
+    async function guardarEjercicio(datos) {
+        if (guardadoEnCurso.current) return;
 
-        cerrarFormulario();
+        guardadoEnCurso.current = true;
+        setGuardando(true);
+        setErrorGuardado("");
+
+        try {
+            if (ejercicioEnEdicion) {
+                const id = ejercicioEnEdicion.id;
+                await actualizarEjercicio(id, datos);
+
+                setEjercicios((anteriores) =>
+                    anteriores.map((ejercicio) =>
+                        ejercicio.id === id
+                            ? { ...ejercicio, ...datos, id }
+                            : ejercicio
+                    )
+                );
+            } else {
+                const creado = await crearEjercicio(datos);
+                setEjercicios((anteriores) => [...anteriores, creado]);
+            }
+
+            cerrarFormulario();
+            void avisarExito(
+                ejercicioEnEdicion ? "Ejercicio actualizado." : "Ejercicio creado."
+            );
+        } catch (error) {
+            setErrorGuardado(error.message);
+        } finally {
+            guardadoEnCurso.current = false;
+            setGuardando(false);
+        }
     }
 
-    function duplicarEjercicio(ejercicio) {
-        const copia = {
-            ...ejercicio,
-            id: crypto.randomUUID(),
-            titulo: `${ejercicio.titulo} (copia)`,
+    async function duplicarEjercicio(ejercicio) {
+        if (guardadoEnCurso.current) return;
 
-            // Copiamos también las listas y los objetos interiores.
-            objetivos: [...ejercicio.objetivos],
-            material: ejercicio.material.map((material) => ({
-                ...material,
-            })),
-        };
+        guardadoEnCurso.current = true;
+        setErrorListado("");
 
-        // Colocamos la copia justo después del original.
-        setEjercicios((anteriores) =>
-            anteriores.flatMap((elemento) =>
-                elemento.id === ejercicio.id
-                    ? [elemento, copia]
-                    : [elemento]
-            )
-        );
+        try {
+            const copia = await crearEjercicio({
+                titulo: `${ejercicio.titulo} (copia)`,
+                descripcion: ejercicio.descripcion,
+                tipo: ejercicio.tipo,
+                objetivos: ejercicio.objetivos,
+                duracionMinutos: ejercicio.duracionMinutos,
+                jugadoresMinimos: ejercicio.jugadoresMinimos,
+                jugadoresMaximos: ejercicio.jugadoresMaximos,
+                material: ejercicio.material,
+            });
 
-        void avisarExito("Copia creada en la biblioteca de prueba.");
+            setEjercicios((anteriores) =>
+                anteriores.flatMap((elemento) =>
+                    elemento.id === ejercicio.id ? [elemento, copia] : [elemento]
+                )
+            );
+
+            void avisarExito("Copia creada.");
+        } catch (error) {
+            setErrorListado(error.message);
+        } finally {
+            guardadoEnCurso.current = false;
+        }
     }
 
     async function eliminarEjercicio(ejercicio) {
-        const confirmado = await confirmarEliminacion(ejercicio.titulo);
+        if (guardadoEnCurso.current) return;
 
-        if (!confirmado) return;
+        guardadoEnCurso.current = true;
+        setErrorListado("");
 
-        setEjercicios((anteriores) =>
-            anteriores.filter((elemento) => elemento.id !== ejercicio.id)
-        );
+        try {
+            const confirmado = await confirmarEliminacion(ejercicio.titulo);
+            if (!confirmado) return;
 
-        if (ejercicioEnEdicion?.id === ejercicio.id) {
-            cerrarFormulario();
+            await eliminarEjercicioAPI(ejercicio.id);
+
+            setEjercicios((anteriores) =>
+                anteriores.filter((elemento) => elemento.id !== ejercicio.id)
+            );
+
+            if (ejercicioEnEdicion?.id === ejercicio.id) {
+                cerrarFormulario();
+            }
+
+            void avisarExito("Ejercicio eliminado.");
+        } catch (error) {
+            setErrorListado(error.message);
+        } finally {
+            guardadoEnCurso.current = false;
         }
-
-        void avisarExito("Ejercicio eliminado de la biblioteca de prueba.");
     }
 
     function cambiarFiltro(evento) {
@@ -296,10 +381,22 @@ export default function BibliotecaEjercicios({
                     </button>
                 </header>
 
-                <p className="bv-aviso">
-                    <strong>Biblioteca de prueba.</strong> Los cambios se conservan al
-                    cambiar de pantalla, pero se pierden al recargar.
-                </p>
+                {cargandoMateriales && (
+                    <p className="bv-aviso" role="status">Cargando materiales…</p>
+                )}
+
+                {errorMateriales && (
+                    <div className="bv-aviso" role="alert">
+                        <p>{errorMateriales}</p>
+                        <button
+                            type="button"
+                            className="bv-boton secundario"
+                            onClick={() => setIntentoMateriales((actual) => actual + 1)}
+                        >
+                            Reintentar carga de materiales
+                        </button>
+                    </div>
+                )}
 
 
                 <div ref={zonaFormulario}>
@@ -314,8 +411,11 @@ export default function BibliotecaEjercicios({
                             key={ejercicioEnEdicion?.id ?? "nuevo"}
                             ejercicioInicial={ejercicioEnEdicion}
                             onGuardar={guardarEjercicio}
+                            materiales={materiales}
                             onCancelar={cerrarFormulario}
                             onCambiosPendientes={registrarCambios}
+                            guardando={guardando}
+                            errorGuardado={errorGuardado}
                         />
                     )}
                 </div>
@@ -514,6 +614,12 @@ export default function BibliotecaEjercicios({
                     </div>
                 )}
 
+                {errorListado && (
+                    <p className="alert alert-danger" role="alert">
+                        {errorListado}
+                    </p>
+                )}
+
                 {visibles.length === 0 ? (
                     <section className="bv-panel bv-vacio">
                         <h3>
@@ -558,7 +664,8 @@ export default function BibliotecaEjercicios({
                             />
                         ))}
                     </div>
-                )}
+                )
+                }
             </main>
         </div>
     );

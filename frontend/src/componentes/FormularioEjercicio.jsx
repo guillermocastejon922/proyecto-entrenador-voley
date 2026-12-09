@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { confirmarDescarte } from "../servicios/alertas";
-import { tipos, objetivos, materiales } from "../datos/catalogos";
+import { tipos, objetivos } from "../datos/catalogos";
 import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 function enteroPositivo(valor) {
@@ -12,7 +12,10 @@ function enteroPositivo(valor) {
 
 export default function FormularioEjercicio({
     ejercicioInicial,
+    materiales,
     onGuardar,
+    guardando,
+    errorGuardado,
     onCancelar,
     onCambiosPendientes,
 }) {
@@ -371,11 +374,25 @@ export default function FormularioEjercicio({
                     </button>
                 </fieldset>
 
+                {errorGuardado && (
+                    <p className="alert alert-danger" role="alert">
+                        {errorGuardado}
+                    </p>
+                )}
+
                 <div className="bv-acciones">
-                    <button type="submit" className="bv-boton">
-                        {ejercicioInicial ? "Guardar cambios" : "Crear ejercicio"}
+                    <button type="submit" className="bv-boton" disabled={guardando}>
+                        {guardando
+                            ? "Guardando…"
+                            : ejercicioInicial ? "Guardar cambios" : "Crear ejercicio"}
                     </button>
-                    <button type="button" className="bv-boton secundario" onClick={intentarCancelar}>
+
+                    <button
+                        type="button"
+                        className="bv-boton secundario"
+                        onClick={intentarCancelar}
+                        disabled={guardando}
+                    >
                         Cancelar
                     </button>
                 </div>

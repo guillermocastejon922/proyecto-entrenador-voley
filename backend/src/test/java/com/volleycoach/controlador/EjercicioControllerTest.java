@@ -12,6 +12,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.volleycoach.modelo.procesos.MaterialService;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import static org.mockito.Mockito.when;
+
 // Cargamos el contexto completo de Spring Boot.
 @SpringBootTest
 
@@ -26,27 +32,39 @@ public class EjercicioControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private MaterialService materialService;
+
+    @BeforeEach
+    void prepararCatalogo() {
+        when(materialService.existe("balon")).thenReturn(true);
+        when(materialService.existe("cono")).thenReturn(true);
+        when(materialService.existe("red")).thenReturn(true);
+        when(materialService.existe("aro")).thenReturn(true);
+        when(materialService.existe("peto")).thenReturn(true);
+    }
+
     // PRUEBA 1: Enviar un ejercicio completamente válido.
     @Test
     public void ejercicioValido() throws Exception {
 
         String json = """
-            {
-                "titulo": "Recepcion en parejas",
-                "descripcion": "Ejercicio de recepcion",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION"],
-                "duracionMinutos": 12,
-                "jugadoresMinimos": 2,
-                "jugadoresMaximos": 10,
-                "material": [
-                    {
-                        "nombre": "cono",
-                        "cantidad": 3
-                    }
-                ]
-            }
-            """;
+                {
+                    "titulo": "Recepcion en parejas",
+                    "descripcion": "Ejercicio de recepcion",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION"],
+                    "duracionMinutos": 12,
+                    "jugadoresMinimos": 2,
+                    "jugadoresMaximos": 10,
+                    "material": [
+                        {
+                            "nombre": "cono",
+                            "cantidad": 3
+                        }
+                    ]
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
 
@@ -72,16 +90,16 @@ public class EjercicioControllerTest {
 
         // El título está vacío y la duración es cero.
         String json = """
-            {
-                "titulo": "",
-                "descripcion": "Ejercicio de recepcion",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION"],
-                "duracionMinutos": 0,
-                "jugadoresMinimos": 2,
-                "material": []
-            }
-            """;
+                {
+                    "titulo": "",
+                    "descripcion": "Ejercicio de recepcion",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION"],
+                    "duracionMinutos": 0,
+                    "jugadoresMinimos": 2,
+                    "material": []
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
                 .with(csrf())
@@ -107,26 +125,26 @@ public class EjercicioControllerTest {
         // Máximo inferior al mínimo, objetivos repetidos
         // y materiales duplicados.
         String json = """
-            {
-                "titulo": "Recepcion en parejas",
-                "descripcion": "Ejercicio de recepcion",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION", "RECEPCION"],
-                "duracionMinutos": 12,
-                "jugadoresMinimos": 6,
-                "jugadoresMaximos": 2,
-                "material": [
-                    {
-                        "nombre": "cono",
-                        "cantidad": 3
-                    },
-                    {
-                        "nombre": "cono",
-                        "cantidad": 2
-                    }
-                ]
-            }
-            """;
+                {
+                    "titulo": "Recepcion en parejas",
+                    "descripcion": "Ejercicio de recepcion",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION", "RECEPCION"],
+                    "duracionMinutos": 12,
+                    "jugadoresMinimos": 6,
+                    "jugadoresMaximos": 2,
+                    "material": [
+                        {
+                            "nombre": "cono",
+                            "cantidad": 3
+                        },
+                        {
+                            "nombre": "cono",
+                            "cantidad": 2
+                        }
+                    ]
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
                 .with(csrf())
@@ -152,21 +170,21 @@ public class EjercicioControllerTest {
 
         // La cantidad de conos no puede ser cero.
         String json = """
-            {
-                "titulo": "Recepcion en parejas",
-                "descripcion": "Ejercicio de recepcion",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION"],
-                "duracionMinutos": 12,
-                "jugadoresMinimos": 2,
-                "material": [
-                    {
-                        "nombre": "cono",
-                        "cantidad": 0
-                    }
-                ]
-            }
-            """;
+                {
+                    "titulo": "Recepcion en parejas",
+                    "descripcion": "Ejercicio de recepcion",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION"],
+                    "duracionMinutos": 12,
+                    "jugadoresMinimos": 2,
+                    "material": [
+                        {
+                            "nombre": "cono",
+                            "cantidad": 0
+                        }
+                    ]
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
                 .with(csrf())
@@ -186,16 +204,16 @@ public class EjercicioControllerTest {
 
         // La duración debe ser un número, no un texto.
         String json = """
-            {
-                "titulo": "Recepcion en parejas",
-                "descripcion": "Ejercicio de recepcion",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION"],
-                "duracionMinutos": "doce",
-                "jugadoresMinimos": 2,
-                "material": []
-            }
-            """;
+                {
+                    "titulo": "Recepcion en parejas",
+                    "descripcion": "Ejercicio de recepcion",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION"],
+                    "duracionMinutos": "doce",
+                    "jugadoresMinimos": 2,
+                    "material": []
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
                 .with(csrf())
@@ -215,16 +233,16 @@ public class EjercicioControllerTest {
 
         // Falta una coma entre titulo y descripcion.
         String json = """
-            {
-                "titulo": "Recepcion"
-                "descripcion": "Ejercicio de voleibol",
-                "tipo": "ANALITICO",
-                "objetivos": ["RECEPCION"],
-                "duracionMinutos": 12,
-                "jugadoresMinimos": 2,
-                "material": []
-            }
-            """;
+                {
+                    "titulo": "Recepcion"
+                    "descripcion": "Ejercicio de voleibol",
+                    "tipo": "ANALITICO",
+                    "objetivos": ["RECEPCION"],
+                    "duracionMinutos": 12,
+                    "jugadoresMinimos": 2,
+                    "material": []
+                }
+                """;
 
         mockMvc.perform(post("/api/ejercicios/prueba")
                 .with(csrf())

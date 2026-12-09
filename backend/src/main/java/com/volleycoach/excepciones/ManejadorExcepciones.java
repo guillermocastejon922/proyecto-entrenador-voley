@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.volleycoach.modelo.dao.EmailDuplicadoException;
 import com.volleycoach.modelo.dao.AccesoDatosException;
 
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+
 @RestControllerAdvice
 public class ManejadorExcepciones {
 
@@ -141,6 +143,36 @@ public class ManejadorExcepciones {
 
                 return new ResponseEntity<>(
                                 respuesta, HttpStatus.SERVICE_UNAVAILABLE);
+        }
+
+        // Errores relacionados con archivos de importación.
+        @ExceptionHandler(ArchivoException.class)
+        public ResponseEntity<Map<String, Object>> manejarErrorArchivo(
+                        ArchivoException excepcion) {
+
+                Map<String, Object> respuesta = new LinkedHashMap<>();
+
+                respuesta.put("codigo", "ARCHIVO_INVALIDO");
+                respuesta.put("mensaje", excepcion.getMessage());
+                respuesta.put("errores", Map.of());
+
+                return new ResponseEntity<>(
+                                respuesta, HttpStatus.BAD_REQUEST);
+        }
+
+        // Controla los archivos que superan el tamaño permitido.
+        @ExceptionHandler(MaxUploadSizeExceededException.class)
+        public ResponseEntity<Map<String, Object>> manejarArchivoGrande(
+                        MaxUploadSizeExceededException excepcion) {
+
+                Map<String, Object> respuesta = new LinkedHashMap<>();
+
+                respuesta.put("codigo", "ARCHIVO_DEMASIADO_GRANDE");
+                respuesta.put("mensaje", "El archivo no puede superar 1 MB.");
+                respuesta.put("errores", Map.of());
+
+                return new ResponseEntity<>(
+                                respuesta, HttpStatus.PAYLOAD_TOO_LARGE);
         }
 
 }

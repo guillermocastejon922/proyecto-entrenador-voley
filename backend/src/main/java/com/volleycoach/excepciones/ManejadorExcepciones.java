@@ -128,4 +128,19 @@ public class ManejadorExcepciones {
                                 respuesta, HttpStatus.SERVICE_UNAVAILABLE);
         }
 
+        // CASO 7: Errores durante el envío de correos.
+        @ExceptionHandler(CorreoException.class)
+        public ResponseEntity<Map<String, Object>> manejarErrorCorreo(
+                        CorreoException excepcion) {
+
+                Map<String, Object> respuesta = new LinkedHashMap<>();
+
+                respuesta.put("codigo", "ERROR_CORREO");
+                respuesta.put("mensaje", excepcion.getMessage());
+                respuesta.put("errores", Map.of());
+
+                return new ResponseEntity<>(
+                                respuesta, HttpStatus.SERVICE_UNAVAILABLE);
+        }
+
 }

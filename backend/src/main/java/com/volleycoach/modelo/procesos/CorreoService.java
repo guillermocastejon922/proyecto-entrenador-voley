@@ -26,7 +26,6 @@ public class CorreoService {
 
         private final RestClient brevoClient;
         private final EjercicioService ejercicioService;
-        private final MaterialService materialService;
 
         @Value("${BREVO_API_KEY:}")
         private String apiKey;
@@ -35,12 +34,10 @@ public class CorreoService {
 
         public CorreoService(
                         @Qualifier("brevoClient") RestClient brevoClient,
-                        EjercicioService ejercicioService,
-                        MaterialService materialService) {
+                        EjercicioService ejercicioService) {
 
                 this.brevoClient = brevoClient;
                 this.ejercicioService = ejercicioService;
-                this.materialService = materialService;
         }
 
         // Envía un entrenamiento al correo indicado.
@@ -184,7 +181,6 @@ public class CorreoService {
                 return contenido.toString();
         }
 
-        // Comprueba las reglas de negocio y el catálogo de materiales.
         private void validarEntrenamiento(
                         EntrenamientoGeneradoDTO entrenamiento) {
 
@@ -194,7 +190,6 @@ public class CorreoService {
 
                         Ejercicio ejercicio = entrenamiento.getEjercicios().get(i);
 
-                        // Validamos las reglas de negocio.
                         Map<String, String> erroresEjercicio = ejercicioService.validarReglas(ejercicio);
 
                         for (Map.Entry<String, String> error : erroresEjercicio.entrySet()) {
@@ -202,19 +197,6 @@ public class CorreoService {
                                 errores.put(
                                                 "ejercicios[" + i + "]." + error.getKey(),
                                                 error.getValue());
-                        }
-
-                        // Comprobamos los materiales contra el catálogo oficial.
-                        for (int j = 0; j < ejercicio.getMaterial().size(); j++) {
-
-                                MaterialEjercicio material = ejercicio.getMaterial().get(j);
-
-                                if (!materialService.existe(material.getNombre())) {
-
-                                        errores.put(
-                                                        "ejercicios[" + i + "].material[" + j + "].nombre",
-                                                        "El material no pertenece al catálogo oficial.");
-                                }
                         }
                 }
 

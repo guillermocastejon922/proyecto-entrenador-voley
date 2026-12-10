@@ -20,6 +20,7 @@ import java.util.Map;
 
 import com.volleycoach.excepciones.DatosInvalidosException;
 import java.util.LinkedHashMap;
+import org.springframework.web.client.RestClientException;
 
 @Service
 public class CorreoService {
@@ -70,7 +71,7 @@ public class CorreoService {
                                         .retrieve()
                                         .body(JsonNode.class);
 
-                        if (respuesta == null
+                        if (respuesta == null || !respuesta.path("messageId").isTextual()
                                         || respuesta.path("messageId").asText().isBlank()) {
 
                                 throw new CorreoException(
@@ -100,6 +101,10 @@ public class CorreoService {
 
                         throw new CorreoException(
                                         "No se ha podido conectar con Brevo.", e);
+                } catch (RestClientException e) {
+
+                        throw new CorreoException(
+                                        "Se ha recibido una respuesta incorrecta del servicio de correo.", e);
                 }
         }
 

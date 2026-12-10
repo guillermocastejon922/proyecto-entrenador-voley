@@ -135,3 +135,16 @@ Ejemplo:
 ## 6. Estado
 
 Los dos endpoints han sido implementados y probados mediante peticiones HTTP autenticadas. Quedan pendientes las pruebas automáticas específicas de IA y su integración completa con React.
+
+
+## Limites de uso
+
+Los endpoints de generacion de ejercicios y entrenamientos
+comparten un limite de 10 peticiones por entrenador y hora
+y 50 peticiones globales por hora.
+
+Al superar el limite se devuelve HTTP 429 con el codigo
+LIMITE_IA.
+
+El frontend debe informar al usuario y evitar reintentos
+automaticos inmediatos.

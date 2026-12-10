@@ -39,6 +39,7 @@ export default function BibliotecaEjercicios({
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarSelector, setMostrarSelector] = useState(false);
     const [ejercicioEnEdicion, setEjercicioEnEdicion] = useState(null);
+    const [propuestaIA, setPropuestaIA] = useState(null);
     const [filtros, setFiltros] = useState(filtrosVacios);
     const [orden, setOrden] = useState("original");
     const zonaFormulario = useRef(null);
@@ -117,7 +118,7 @@ export default function BibliotecaEjercicios({
         });
     }
 
-    async function abrirFormulario(ejercicio = null) {
+    async function abrirFormulario(ejercicio = null, borrador = null) {
         if (confirmandoCambio.current) return;
 
         const mismoFormulario =
@@ -150,6 +151,7 @@ export default function BibliotecaEjercicios({
         setMostrarSelector(false);
         setErrorGuardado("");
         setEjercicioEnEdicion(ejercicio);
+        setPropuestaIA(borrador);
         setMostrarFormulario(true);
 
         requestAnimationFrame(() => {
@@ -165,6 +167,7 @@ export default function BibliotecaEjercicios({
     function cerrarFormulario() {
         setMostrarFormulario(false);
         setEjercicioEnEdicion(null);
+        setPropuestaIA(null);
     }
 
     async function guardarEjercicio(datos) {
@@ -403,13 +406,15 @@ export default function BibliotecaEjercicios({
                     {mostrarSelector && (
                         <SelectorCreacionEjercicio
                             onCrearManual={() => abrirFormulario()}
+                            onPropuestaGenerada={(propuesta) => abrirFormulario(null, propuesta)}
                             onCancelar={() => setMostrarSelector(false)}
                         />
                     )}
                     {mostrarFormulario && (
                         <FormularioEjercicio
                             key={ejercicioEnEdicion?.id ?? "nuevo"}
-                            ejercicioInicial={ejercicioEnEdicion}
+                            ejercicioInicial={ejercicioEnEdicion ?? propuestaIA}
+                            esEdicion={Boolean(ejercicioEnEdicion)}
                             onGuardar={guardarEjercicio}
                             materiales={materiales}
                             onCancelar={cerrarFormulario}

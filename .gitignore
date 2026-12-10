@@ -35,3 +35,7 @@ out/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Credenciales locales de VolleyCoach
+.env
+.env.local

@@ -21,6 +21,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.volleycoach.modelo.procesos.MaterialService;
+import org.junit.jupiter.api.BeforeEach;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class EjercicioCrudTest {
@@ -32,6 +35,18 @@ class EjercicioCrudTest {
         // Estas pruebas verifican HTTP, seguridad y servicio sin escribir en MySQL.
         @MockitoBean
         private EjercicioDAO ejercicioDAO;
+
+        @MockitoBean
+        private MaterialService materialService;
+
+        @BeforeEach
+        void prepararCatalogo() {
+                when(materialService.existe("balon")).thenReturn(true);
+                when(materialService.existe("cono")).thenReturn(true);
+                when(materialService.existe("red")).thenReturn(true);
+                when(materialService.existe("aro")).thenReturn(true);
+                when(materialService.existe("peto")).thenReturn(true);
+        }
 
         // Simulamos una sesión con el mismo tipo de usuario que usa la aplicación.
         private EntrenadorPrincipal entrenador() {

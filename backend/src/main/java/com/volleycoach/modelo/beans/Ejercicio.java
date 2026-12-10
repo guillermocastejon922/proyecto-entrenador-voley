@@ -26,23 +26,13 @@ public class Ejercicio {
 
     // Solo admitimos los tres tipos acordados.
     @NotBlank(message = "El tipo de ejercicio es obligatorio")
-    @Pattern(
-        regexp = "ANALITICO|SINTETICO|GLOBAL",
-        message = "El tipo debe ser ANALITICO, SINTETICO o GLOBAL"
-    )
+    @Pattern(regexp = "ANALITICO|SINTETICO|GLOBAL", message = "El tipo debe ser ANALITICO, SINTETICO o GLOBAL")
     private String tipo;
 
     // El ejercicio debe tener al menos un objetivo.
     // Cada objetivo debe pertenecer al catálogo oficial.
     @NotEmpty(message = "Debes seleccionar al menos un objetivo")
-    private ArrayList<
-        @NotBlank(message = "El objetivo no puede estar vacío")
-        @Pattern(
-            regexp = "RECEPCION|SAQUE|DEFENSA|COLOCACION|ATAQUE|BLOQUEO|PREPARACION_FISICA",
-            message = "El objetivo no pertenece al catálogo oficial"
-        )
-        String
-    > objetivos = new ArrayList<>();
+    private ArrayList<@NotBlank(message = "El objetivo no puede estar vacío") @Pattern(regexp = "RECEPCION|SAQUE|DEFENSA|COLOCACION|ATAQUE|BLOQUEO|PREPARACION_FISICA", message = "El objetivo no pertenece al catálogo oficial") String> objetivos = new ArrayList<>();
 
     // Duración mínima: 1 minuto.
     @Min(value = 1, message = "La duración debe ser mayor que cero")
@@ -61,7 +51,7 @@ public class Ejercicio {
     // @Valid comprueba las validaciones de cada MaterialEjercicio.
     @NotNull(message = "La lista de materiales no puede ser nula")
     @Valid
-    private ArrayList<MaterialEjercicio> material = new ArrayList<>();
+    private ArrayList<@NotNull MaterialEjercicio> material = new ArrayList<>();
 
     // Constructor vacío para recibir objetos desde JSON.
     public Ejercicio() {

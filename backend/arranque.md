@@ -60,3 +60,24 @@ de datos de pruebas y activar RUN_MYSQL_TESTS=true.
 
 Al superar los limites internos se devuelve HTTP 429.
 Los contadores se reinician al reiniciar el backend.
+
+## Documentacion interactiva de la API
+
+Con el backend iniciado, acceder a:
+
+http://localhost:8080/swagger-ui/index.html
+
+Swagger permite consultar los endpoints, sus parametros,
+estructuras JSON y codigos de respuesta HTTP.
+
+Para probar operaciones protegidas:
+
+1. Iniciar sesion desde el frontend.
+2. Abrir Swagger en el mismo navegador.
+3. Ejecutar GET /api/auth/csrf.
+4. Copiar el valor del token.
+5. Pulsar Authorize e introducir el token.
+6. Ejecutar la operacion deseada.
+
+La documentacion es publica, pero los endpoints privados
+requieren autenticacion y mantienen la proteccion CSRF.

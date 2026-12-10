@@ -22,6 +22,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import io.swagger.v3.oas.annotations.Parameter;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -36,7 +38,8 @@ public class AuthController {
 
     // ENDPOINT 1: Obtener el token CSRF.
     @GetMapping("/csrf")
-    public Map<String, String> obtenerCsrf(CsrfToken csrfToken) {
+    public Map<String, String> obtenerCsrf(
+            @Parameter(hidden = true) CsrfToken csrfToken) {
 
         Map<String, String> respuesta = new LinkedHashMap<>();
 

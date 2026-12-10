@@ -53,24 +53,58 @@
     }
 }
 
+.vc-controles-movil {
+    display: none;
+}
+
+.vc-menu {
+    display: contents;
+}
+
 @media (max-width: 640px) {
     .vc-cabecera-interior {
         width: calc(100% - 32px);
-        gap: 16px;
-        padding: 16px 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+    }
+
+    .vc-controles-movil {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .vc-controles-movil .bv-boton {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .vc-menu,
+    .vc-cuenta .vc-tema-escritorio {
+        display: none;
+    }
+
+    .vc-menu[data-abierto="true"] {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--bv-borde);
     }
 
     .vc-navegacion {
-        width: 100%;
-        margin-left: 0;
+        display: grid;
+        gap: 8px;
+        margin: 0;
     }
 
-    .vc-navegacion .bv-boton {
-        flex: 1;
-        padding-inline: 10px;
-    }
-
-    .vc-saludo {
-        flex-basis: 100%;
+    .vc-cuenta {
+        justify-content: space-between;
     }
 }

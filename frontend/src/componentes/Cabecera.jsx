@@ -44,6 +44,9 @@ export default function Cabecera({
                 <Marca tema={tema} className="bv-marca" />
 
                 <div className="vc-controles-movil">
+                    <span className="vc-saludo vc-saludo-tablet">
+                        Hola, <strong>{nombre}</strong>
+                    </span>
                     <BotonTema tema={tema} onCambiarTema={onCambiarTema} />
 
                     <button

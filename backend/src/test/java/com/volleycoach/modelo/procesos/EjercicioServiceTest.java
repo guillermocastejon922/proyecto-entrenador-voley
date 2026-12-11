@@ -12,12 +12,27 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.BeforeEach;
+import static org.mockito.Mockito.when;
+
 public class EjercicioServiceTest {
 
     // Usamos un DAO simulado: estas pruebas comprueban las reglas
     // de negocio sin necesitar una conexión con MySQL.
     private final EjercicioDAO ejercicioDAO = mock(EjercicioDAO.class);
-    private final EjercicioService servicio = new EjercicioService(ejercicioDAO);
+
+    private final MaterialService materialService = mock(MaterialService.class);
+
+    private final EjercicioService servicio = new EjercicioService(ejercicioDAO, materialService);
+
+    @BeforeEach
+    void prepararCatalogo() {
+        when(materialService.existe("balon")).thenReturn(true);
+        when(materialService.existe("cono")).thenReturn(true);
+        when(materialService.existe("red")).thenReturn(true);
+        when(materialService.existe("aro")).thenReturn(true);
+        when(materialService.existe("peto")).thenReturn(true);
+    }
 
     // Método auxiliar para crear un ejercicio correcto.
     // Así no repetimos los mismos datos en cada prueba.
@@ -40,7 +55,7 @@ public class EjercicioServiceTest {
 
         ArrayList<MaterialEjercicio> materiales = new ArrayList<>();
         materiales.add(new MaterialEjercicio("cono", 3));
-        materiales.add(new MaterialEjercicio("balón", 4));
+        materiales.add(new MaterialEjercicio("balon", 4));
 
         ejercicio.setMaterial(materiales);
 
@@ -125,5 +140,35 @@ public class EjercicioServiceTest {
         Map<String, String> errores = servicio.validarReglas(ejercicio);
 
         assertFalse(errores.containsKey("jugadoresMaximos"));
+    }
+
+    @Test
+    public void materialFueraDelCatalogo() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.getMaterial().add(
+                new MaterialEjercicio("raqueta", 2));
+
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
+
+        assertEquals(
+                "El material no pertenece al catálogo oficial.",
+                errores.get("material[2].nombre"));
+    }
+
+    @Test
+    public void materialConTildeNoPermitido() {
+
+        Ejercicio ejercicio = crearEjercicioValido();
+
+        ejercicio.getMaterial().add(
+                new MaterialEjercicio("balón", 2));
+
+        Map<String, String> errores = servicio.validarReglas(ejercicio);
+
+        assertEquals(
+                "El material no pertenece al catálogo oficial.",
+                errores.get("material[2].nombre"));
     }
 }

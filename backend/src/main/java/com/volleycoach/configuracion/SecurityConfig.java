@@ -56,6 +56,14 @@ public class SecurityConfig {
                                                                 "/api/auth/registro")
                                                 .permitAll()
 
+                                                // Permitimos consultar la documentacion Swagger.
+                                                .requestMatchers(
+                                                                "/swagger-ui.html",
+                                                                "/swagger-ui/**",
+                                                                "/v3/api-docs",
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
+
                                                 // Las demas rutas requieren autenticacion.
                                                 .anyRequest().authenticated())
 

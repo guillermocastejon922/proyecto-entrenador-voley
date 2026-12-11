@@ -1,6 +1,6 @@
 # Catálogo de materiales
 
-Actualizado el 08/12/2026. El estado general y el reparto están en
+Actualizado el 11/12/2026. El estado general y el reparto están en
 [CODEX_AD.md](CODEX_AD.md).
 
 ## Estado tras la integración
@@ -40,11 +40,11 @@ una captura con los [cinco nombres y sus bytes](persistencia-jdbc.md#carga-de-ma
 La evidencia corresponde exclusivamente a esa base. Para otros entornos,
 las rutas de carga e instalación están en el [README de MySQL](../base-datos/README.md).
 
-## Pendientes de integración
+## Integraciones posteriores
 
-- Guille se ocupa de comprobar la pertenencia exacta al catálogo en
-  `EjercicioService` al crear y editar. La validación común actual detecta
-  duplicados de material, pero no usa `MaterialService.existe`.
-- Josele se ocupa de conectar la biblioteca y el selector al catálogo de la API.
-
-Equipos, categorías y sesiones esperan un contrato posterior; no crear sus tablas.
+- `guille-ia` incorporó la comprobación exacta del catálogo en `EjercicioService`
+  para altas y ediciones. Está integrada en `ivan` desde el 11/12/2026.
+- `origin/josele` conecta la biblioteca y consulta el catálogo de la API.
+  Ese frontend permanece en su rama.
+- Iván confirmó el esquema relacional de entrenamientos y el JSON de una
+  sesión por archivo. El [estado de AD](CODEX_AD.md) recoge el trabajo vigente.

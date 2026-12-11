@@ -91,25 +91,11 @@ public class EjercicioDAOImpl implements EjercicioDAO {
     @Override
     public Ejercicio guardar(int entrenadorId, Ejercicio ejercicio) {
         comprobarListas(ejercicio);
-        String sql = "INSERT INTO ejercicio (titulo, descripcion, tipo, duracion_minutos, "
-                + "jugadores_minimos, jugadores_maximos, entrenador_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
         int id;
         try (Connection conexion = conexionBD.abrirConexion()) {
             conexion.setAutoCommit(false);
             try {
-                try (PreparedStatement sentencia = conexion.prepareStatement(
-                        sql, Statement.RETURN_GENERATED_KEYS)) {
-                    escribirCampos(sentencia, ejercicio);
-                    sentencia.setInt(7, entrenadorId);
-                    sentencia.executeUpdate();
-                    try (ResultSet claves = sentencia.getGeneratedKeys()) {
-                        if (!claves.next()) {
-                            throw new SQLException("MySQL no devolvió el ID del ejercicio.");
-                        }
-                        id = claves.getInt(1);
-                    }
-                }
-                insertarRelaciones(conexion, id, ejercicio);
+                id = insertarEjercicio(conexion, entrenadorId, ejercicio);
                 conexion.commit();
             } catch (SQLException | RuntimeException excepcion) {
                 revertir(conexion, excepcion);
@@ -120,6 +106,46 @@ public class EjercicioDAOImpl implements EjercicioDAO {
         }
         ejercicio.setId(id);
         return ejercicio;
+    }
+
+    @Override
+    public int guardarLote(int entrenadorId, ArrayList<Ejercicio> ejercicios) {
+        ArrayList<Integer> ids = new ArrayList<>();
+        try (Connection conexion = conexionBD.abrirConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                for (Ejercicio ejercicio : ejercicios) {
+                    comprobarListas(ejercicio);
+                    comprobarCatalogos(conexion, ejercicio);
+                    ids.add(insertarEjercicio(conexion, entrenadorId, ejercicio));
+                }
+                conexion.commit();
+            } catch (SQLException | RuntimeException excepcion) {
+                revertir(conexion, excepcion);
+                throw excepcion;
+            }
+        } catch (SQLException excepcion) {
+            throw new AccesoDatosException("No se pudo guardar el lote de ejercicios.", excepcion);
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            ejercicios.get(i).setId(ids.get(i));
+        }
+        return ids.size();
+    }
+
+    private int insertarEjercicio(Connection conexion, int entrenadorId, Ejercicio ejercicio)
+            throws SQLException {
+        String sql = "INSERT INTO ejercicio (titulo, descripcion, tipo, duracion_minutos, "
+                + "jugadores_minimos, jugadores_maximos, entrenador_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        int id;
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            escribirCampos(sentencia, ejercicio);
+            sentencia.setInt(7, entrenadorId);
+            sentencia.executeUpdate();
+            id = leerClave(sentencia);
+        }
+        insertarRelaciones(conexion, id, ejercicio);
+        return id;
     }
 
     @Override
@@ -170,7 +196,7 @@ public class EjercicioDAOImpl implements EjercicioDAO {
         }
     }
 
-    private void iniciarLectura(Connection conexion) throws SQLException {
+    static void iniciarLectura(Connection conexion) throws SQLException {
         // Fila y relaciones se reconstruyen desde la misma instantánea de InnoDB.
         conexion.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
         conexion.setAutoCommit(false);
@@ -188,7 +214,7 @@ public class EjercicioDAOImpl implements EjercicioDAO {
         }
     }
 
-    private Ejercicio leerEjercicio(ResultSet resultado) throws SQLException {
+    static Ejercicio leerEjercicio(ResultSet resultado) throws SQLException {
         Ejercicio ejercicio = new Ejercicio();
         ejercicio.setId(resultado.getInt("id"));
         ejercicio.setTitulo(resultado.getString("titulo"));
@@ -200,7 +226,7 @@ public class EjercicioDAOImpl implements EjercicioDAO {
         return ejercicio;
     }
 
-    private void escribirCampos(PreparedStatement sentencia, Ejercicio ejercicio)
+    static void escribirCampos(PreparedStatement sentencia, Ejercicio ejercicio)
             throws SQLException {
         sentencia.setString(1, ejercicio.getTitulo());
         sentencia.setString(2, ejercicio.getDescripcion());
@@ -297,11 +323,49 @@ public class EjercicioDAOImpl implements EjercicioDAO {
         }
     }
 
-    private void revertir(Connection conexion, Exception causa) {
+    static void revertir(Connection conexion, Exception causa) {
         try {
             conexion.rollback();
         } catch (SQLException falloRollback) {
             causa.addSuppressed(falloRollback);
+        }
+    }
+
+    static int leerClave(PreparedStatement sentencia) throws SQLException {
+        try (ResultSet claves = sentencia.getGeneratedKeys()) {
+            if (!claves.next()) {
+                throw new SQLException("MySQL no devolvió la clave generada.");
+            }
+            return claves.getInt(1);
+        }
+    }
+
+    static void comprobarCatalogos(Connection conexion, Ejercicio ejercicio) throws SQLException {
+        // La búsqueda usa el índice. La igualdad en Java distingue los valores que la
+        // collation de MySQL equipara. FOR SHARE protege las filas hasta el commit.
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                "SELECT codigo FROM objetivo WHERE codigo = ? FOR SHARE")) {
+            for (String objetivo : ejercicio.getObjetivos()) {
+                comprobarValorExacto(sentencia, objetivo);
+            }
+        }
+        if (!ejercicio.getMaterial().isEmpty()) {
+            try (PreparedStatement sentencia = conexion.prepareStatement(
+                    "SELECT nombre FROM material WHERE nombre = ? FOR SHARE")) {
+                for (MaterialEjercicio material : ejercicio.getMaterial()) {
+                    comprobarValorExacto(sentencia, material.getNombre());
+                }
+            }
+        }
+    }
+
+    private static void comprobarValorExacto(PreparedStatement sentencia, String valor)
+            throws SQLException {
+        sentencia.setString(1, valor);
+        try (ResultSet resultado = sentencia.executeQuery()) {
+            if (!resultado.next() || !resultado.getString(1).equals(valor)) {
+                throw new SQLException("El valor no coincide exactamente con el catálogo.");
+            }
         }
     }
 }

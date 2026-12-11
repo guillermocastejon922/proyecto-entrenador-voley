@@ -108,6 +108,9 @@ Utilizar POST /api/correo/entrenamientos, siguiendo contrato-correo.md.
 
 ## Estado
 
-Contrato funcional propuesto para coordinar el desarrollo.
-
-La pantalla de entrenamientos existente se reutilizará. La persistencia JDBC y los endpoints REST están pendientes de implementación e integración.
+El esquema y las firmas JDBC están confirmados. `EntrenamientoDAOImpl`
+implementa el CRUD con copias ordenadas y filtro de propietario.
+Guille debe registrar el DAO y el servicio y activar el controlador antes
+de exponer las rutas. La pantalla de entrenamientos existente se reutilizará.
+El [contrato JSON de intercambio](contrato-archivo-entrenamiento.md) define
+la descarga e importación de una sesión.

@@ -58,9 +58,13 @@ HTTP 201
 
 ## Validaciones
 
-- Tamaño máximo del archivo: 1 MB.
+- Tamaño máximo al importar y exportar: 1 MiB (1.048.576 bytes UTF-8).
+  Un MB decimal son 1.000.000 bytes. Contar los bytes, incluidos los
+  caracteres multibyte, y bloquear la descarga si el resultado supera el límite.
 - Versión admitida: 1.
 - Entre 1 y 100 ejercicios por importación.
+- Entre 0 y 100 por exportación. La biblioteca vacía se representa con
+  `"ejercicios":[]`. Al superar un límite se rechaza la descarga completa.
 - Validaciones habituales de los ejercicios.
 - Materiales pertenecientes al catálogo oficial.
 - Se ignoran los identificadores originales.
@@ -89,6 +93,14 @@ HTTP 201
 
 ## Estado
 
-Contrato provisional. DTO, excepciones, límites de tamaño y servicio de validación implementados.
+El contrato de datos v1 está confirmado. `EjercicioArchivoDAO` lee un
+`InputStream` ajeno y lo deja abierto. Escribe un `byte[]` UTF-8 sin
+identificadores ni propietario, conservando el DTO recibido. La lectura
+ignora los IDs de entrada y no persiste el contenido.
+`EjercicioDAO.guardarLote(int entrenadorId, ArrayList<Ejercicio> ejercicios)`
+guarda los ejercicios validados en una transacción.
 
-Pendiente de integrar el DAO de archivos, la persistencia mediante transacciones JDBC y los controladores REST.
+Guille mantiene la coordinación con `ArchivoEjerciciosService`, el registro en
+Spring y la activación de rutas. Quedan por conectar los límites de tamaño
+y los controles de exportación. Probar en el servicio 100/101 ejercicios y
+1.048.576/1.048.577 bytes en ambas direcciones.

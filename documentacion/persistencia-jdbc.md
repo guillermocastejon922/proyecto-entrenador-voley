@@ -1,6 +1,6 @@
 # Persistencia JDBC: estado y ejecución
 
-Actualizado el 08/12/2026. Instrucciones vigentes y reparto en [CODEX_AD.md](CODEX_AD.md).
+Actualizado el 11/12/2026. Instrucciones vigentes y reparto en [CODEX_AD.md](CODEX_AD.md).
 
 ## Implementado
 
@@ -30,11 +30,18 @@ en `PersistenciaConfig`, registra `MaterialService`, activa
 `MaterialController` para `GET /api/materiales` y fija el origen CORS
 predeterminado en `http://localhost:5173`.
 
-Guille mantiene la integración Spring, los servicios, los controladores y la
-seguridad. Tiene pendiente validar la pertenencia exacta al catálogo en
-`EjercicioService` al crear y editar. La validación común comprueba duplicados
-de material y no consulta `MaterialService.existe`. Josele se ocupa de
-conectar la biblioteca y el selector al catálogo de la API.
+La integración de `guille-ia` en `ivan` incorpora la comprobación exacta del
+catálogo en `EjercicioService`. La conexión de la biblioteca de React con la
+API está en `origin/josele`. Guille mantiene el registro Spring, los servicios,
+los controladores y la seguridad.
+
+`EjercicioDAO.guardarLote` inserta la biblioteca importada en una sola transacción
+y publica las claves tras el commit. `EntrenamientoDAOImpl` guarda cabeceras,
+copias ordenadas y relaciones en las cuatro tablas del
+[modelo relacional](modelo-datos.md). Las escrituras de sesión comprueban el
+propietario y la coincidencia exacta con los catálogos. Las lecturas de cabecera
+y copias comparten una instantánea.
+
 
 ## Batería completa ejecutada el 08/12/2026
 
@@ -96,8 +103,7 @@ Este resultado local corresponde al código anterior a la integración.
 Configurar DB_URL=jdbc:mysql://localhost:3306/volleycoach_test, DB_USER y DB_PASSWORD
 fuera de Git, con usuario exclusivo de test. Activar RUN_MYSQL_TESTS=true y ejecutar
 el wrapper con `clean test`. Los tests rechazan otra URL y comprueban catálogo activo.
-Instalar esquema solo si no existe, usando una copia revisada de [01_esquema.sql](../base-datos/01_esquema.sql)
-con destino volleycoach_test; nunca ejecutar la instalación sobre tablas existentes.
+Preparar el esquema de prueba según el [README de MySQL](../base-datos/README.md#pruebas-aisladas).
 
 PersistenciaMySqlTest crea datos únicos y elimina solo sus propias filas.
 MaterialMySqlTest usa nombres UUID y una conexión prestada durante una transacción;

@@ -3,7 +3,7 @@ import { obtenerCsrf } from "./autenticacion";
 const RUTA = "/api/ejercicios";
 
 // Función común para comunicarnos con la API.
-async function peticion(ruta = "", opciones = {}, necesitaCsrf = false, rutaBase = RUTA) {
+export async function peticion(ruta = "", opciones = {}, necesitaCsrf = false, rutaBase = RUTA) {
     const cabeceras = { ...opciones.headers };
 
     // Las operaciones que modifican datos necesitan CSRF.

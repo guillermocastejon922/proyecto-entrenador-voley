@@ -286,3 +286,36 @@
         flex: 1;
     }
 }
+
+/* Botón para añadir ejercicios a la sesión */
+
+.sesion-selector-fila .sesion-boton-anadir {
+    min-width: 115px;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        opacity 0.3s ease;
+}
+
+/* Ejercicio añadido temporalmente */
+
+.sesion-selector-fila .sesion-boton-anadir:disabled {
+    background-color: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #64748b;
+
+    opacity: 1;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Tema oscuro */
+
+.entrenamientos[data-tema="oscuro"] .sesion-selector-fila .sesion-boton-anadir:disabled {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #cbd5e1;
+}

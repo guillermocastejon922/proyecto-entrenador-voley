@@ -13,6 +13,7 @@ export default function Entrenamientos({
     onActualizarEntrenamiento,
     onCambiosPendientes,
 }) {
+    const [propuestaIA, setPropuestaIA] = useState(null);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
     const [entrenamientoId, setEntrenamientoId] = useState(null);
@@ -69,7 +70,13 @@ export default function Entrenamientos({
                     />
                 ) : mostrarOpciones ? (
                     <SelectorCreacionEntrenamiento
+                        onPropuestaGenerada={(propuesta) => {
+                            setPropuestaIA(propuesta);
+                            setMostrarOpciones(false);
+                            setMostrarFormulario(true);
+                        }}
                         onCrearManual={() => {
+                            setPropuestaIA(null);
                             setMostrarOpciones(false);
                             setMostrarFormulario(true);
                         }}
@@ -112,11 +119,17 @@ export default function Entrenamientos({
                                 aria-labelledby="titulo-formulario-entrenamiento"
                             >
                                 <FormularioEntrenamiento
+                                    propuesta={propuestaIA}
                                     onGuardar={(nuevo) => {
                                         onCrearEntrenamiento(nuevo);
+                                        if (propuestaIA) setEntrenamientoId(nuevo.id);
+                                        setPropuestaIA(null);
                                         setMostrarFormulario(false);
                                     }}
-                                    onCancelar={() => setMostrarFormulario(false)}
+                                    onCancelar={() => {
+                                        setPropuestaIA(null);
+                                        setMostrarFormulario(false);
+                                    }}
                                     onCambiosPendientes={onCambiosPendientes}
                                 />
                             </section>

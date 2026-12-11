@@ -5,10 +5,12 @@ import com.volleycoach.modelo.beans.Ejercicio;
 import com.volleycoach.modelo.dao.EntrenamientoDAO;
 import com.volleycoach.excepciones.DatosInvalidosException;
 
+import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Service
 public class EntrenamientoService {
 
     private final EntrenamientoDAO entrenamientoDAO;

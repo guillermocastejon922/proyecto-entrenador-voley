@@ -34,3 +34,38 @@ export async function generarEntrenamientoIA(indicaciones) {
         })),
     };
 }
+
+const rutaSesiones = "/api/entrenamientos";
+
+export async function listarSesiones() {
+    const lista = await peticion("", {}, false, rutaSesiones);
+    if (!Array.isArray(lista)) throw new Error("Listado de sesiones incorrecto.");
+    return lista.map((s) => ({
+        ...s,
+        id: crypto.randomUUID(),
+        idServidor: s.id,
+        pendiente: false,
+        ejercicios: s.ejercicios.map((e) => ({ ...e, id: crypto.randomUUID() })),
+    }));
+}
+
+// Los UUID del editor solo identifican filas en React.
+export async function guardarSesion({ idServidor, titulo, fecha, objetivos, ejercicios }) {
+    const datos = {
+        titulo, fecha, objetivos,
+        ejercicios: ejercicios.map((e) => ({
+            titulo: e.titulo, descripcion: e.descripcion, tipo: e.tipo,
+            objetivos: e.objetivos, duracionMinutos: e.duracionMinutos,
+            jugadoresMinimos: e.jugadoresMinimos, jugadoresMaximos: e.jugadoresMaximos ?? null,
+            material: (e.material ?? []).map(({ nombre, cantidad }) => ({ nombre, cantidad })),
+        })),
+    };
+    const respuesta = await peticion(idServidor ? "/" + idServidor : "", {
+        method: idServidor ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+    }, true, rutaSesiones);
+    const id = idServidor ?? respuesta?.id;
+    if (!Number.isInteger(id) || id < 1) throw new Error("Falta el ID de la sesión guardada.");
+    return id;
+}

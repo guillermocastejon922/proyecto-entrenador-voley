@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import SelectorEjercicios from "../componentes/SelectorEjercicios";
 import {
+    avisarExito,
     confirmarQuitarDeSesion,
     confirmarDescarte,
 } from "../servicios/alertas";
@@ -10,6 +11,7 @@ export default function DetalleEntrenamiento({
     entrenamiento,
     ejerciciosBiblioteca = [],
     onActualizar,
+    onGuardarSesion,
     onVolver,
     onCambiosPendientes,
 }) {
@@ -35,6 +37,25 @@ export default function DetalleEntrenamiento({
     );
 
     useCambiosSinGuardar(hayCambiosEdicion, onCambiosPendientes);
+
+    const [guardando, setGuardando] = useState(false);
+    const [errorGuardado, setErrorGuardado] = useState("");
+    const cantidadValida = ejercicios.length >= 1 && ejercicios.length <= 20;
+
+    async function guardarEnServidor() {
+        if (guardando || editando || !cantidadValida || !entrenamiento.pendiente) return;
+        setGuardando(true);
+        setErrorGuardado("");
+        try {
+            await onGuardarSesion(entrenamiento);
+            avisarExito("Sesión guardada.");
+        } catch (error) {
+            const detalle = Object.values(error.errores ?? {}).join(" ");
+            setErrorGuardado(detalle || error.message || "No se pudo guardar la sesión.");
+        } finally {
+            setGuardando(false);
+        }
+    }
 
     function iniciarEdicion() {
         setDatosEdicion({
@@ -165,7 +186,7 @@ export default function DetalleEntrenamiento({
     }
 
     return (
-        <div className="entrenamiento-detalle">
+        <div className="entrenamiento-detalle" inert={guardando} aria-busy={guardando}>
             <div>
                 <button
                     type="button"
@@ -261,7 +282,7 @@ export default function DetalleEntrenamiento({
 
                     <div className="bv-acciones">
                         <button type="submit" className="bv-boton">
-                            Guardar cambios
+                            Aplicar cambios
                         </button>
 
                         <button
@@ -275,9 +296,25 @@ export default function DetalleEntrenamiento({
                 </form>
             )}
 
-            <p className="bv-aviso">
-                <strong>Borrador de prueba.</strong> Se perderá al recargar la página.
-            </p>
+            <div className="bv-aviso">
+                <div className="bv-fila">
+                    <span role="status">
+                        {editando ? "Aplica o cancela la edición antes de guardar."
+                            : !cantidadValida ? "La sesión debe tener entre 1 y 20 ejercicios."
+                            : !entrenamiento.idServidor ? "Borrador sin guardar"
+                            : entrenamiento.pendiente ? "Cambios pendientes" : "Sesión guardada"}
+                    </span>
+                    <button
+                        type="button"
+                        className="bv-boton"
+                        disabled={guardando || editando || !cantidadValida || !entrenamiento.pendiente}
+                        onClick={guardarEnServidor}
+                    >
+                        {guardando ? "Guardando…" : "Guardar sesión"}
+                    </button>
+                </div>
+                {errorGuardado && <p className="bv-error mt-2" role="alert">{errorGuardado}</p>}
+            </div>
 
             <section
                 className="bv-panel"

@@ -10,6 +10,14 @@ import org.springframework.context.annotation.Configuration;
 import com.volleycoach.modelo.dao.MaterialDAO;
 import com.volleycoach.modelo.dao.MaterialDAOImpl;
 
+import com.volleycoach.modelo.dao.ConexionBD;
+import com.volleycoach.modelo.dao.EntrenamientoDAO;
+import com.volleycoach.modelo.dao.EntrenamientoDAOImpl;
+import com.volleycoach.modelo.dao.EjercicioArchivoDAO;
+import com.volleycoach.modelo.dao.EjercicioArchivoDAOImpl;
+import com.volleycoach.modelo.dao.EntrenamientoArchivoDAO;
+import com.volleycoach.modelo.dao.EntrenamientoArchivoDAOImpl;
+
 @Configuration
 public class PersistenciaConfig {
 
@@ -32,5 +40,23 @@ public class PersistenciaConfig {
     @Bean
     public MaterialDAO materialDAO() {
         return new MaterialDAOImpl();
+    }
+
+    // Registramos el DAO de entrenamientos de Ivan.
+    @Bean
+    public EntrenamientoDAO entrenamientoDAO() {
+        return new EntrenamientoDAOImpl(new ConexionBD());
+    }
+
+    // DAO de archivos JSON de ejercicios.
+    @Bean
+    public EjercicioArchivoDAO ejercicioArchivoDAO() {
+        return new EjercicioArchivoDAOImpl();
+    }
+
+    // DAO de archivos JSON de entrenamientos.
+    @Bean
+    public EntrenamientoArchivoDAO entrenamientoArchivoDAO() {
+        return new EntrenamientoArchivoDAOImpl();
     }
 }

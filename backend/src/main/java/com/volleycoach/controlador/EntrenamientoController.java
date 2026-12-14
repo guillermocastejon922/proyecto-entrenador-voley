@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 
-// Pendiente de activar @RestController cuando
-// integremos el DAO de entrenamientos de Ivan.
+@RestController
 @RequestMapping("/api/entrenamientos")
 public class EntrenamientoController {
 

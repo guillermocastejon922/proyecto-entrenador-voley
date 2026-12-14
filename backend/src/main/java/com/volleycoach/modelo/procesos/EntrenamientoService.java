@@ -8,7 +8,9 @@ import com.volleycoach.excepciones.DatosInvalidosException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
+@Service
 public class EntrenamientoService {
 
     private final EntrenamientoDAO entrenamientoDAO;

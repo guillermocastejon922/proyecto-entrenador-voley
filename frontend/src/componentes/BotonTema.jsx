@@ -1,47 +1,59 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMoon } from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useRef, useState, useId } from "react";
 
-export default function BotonTema({
-    tema,
-    onCambiarTema,
-    className = "bv-boton secundario",
-}) {
-    const oscuro = tema === "oscuro";
-    const texto = oscuro ? "Activar modo claro" : "Activar modo oscuro";
+const temas = { claro: "Azul y hielo", oscuro: "Negro y verde", encinas: "Encinas Volley" };
+
+export default function BotonTema({ tema, onCambiarTema, onAbrir, className = "bv-boton secundario" }) {
+    const [abierto, setAbierto] = useState(false);
+    const caja = useRef(null);
+    const boton = useRef(null);
+    const id = useId();
+
+    useEffect(() => {
+        if (!abierto) return;
+        function cerrar(evento) {
+            if (!caja.current?.contains(evento.target)) setAbierto(false);
+        }
+        document.addEventListener("pointerdown", cerrar);
+        document.addEventListener("focusin", cerrar);
+        return () => {
+            document.removeEventListener("pointerdown", cerrar);
+            document.removeEventListener("focusin", cerrar);
+        };
+    }, [abierto]);
 
     return (
-        <button
-            type="button"
-            className={className}
-            onClick={onCambiarTema}
-            aria-label={texto}
-            title={texto}
-        >
-            {oscuro ? (
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                    style={{ verticalAlign: "middle" }}
-                >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-                </svg>
-            ) : (
-                <FontAwesomeIcon
-                    icon={faMoon}
-                    aria-hidden="true"
-                    style={{ width: "1em", height: "1em" }}
-                />
+        <div className="vc-temas" ref={caja} onKeyDown={(evento) => {
+            if (abierto && evento.key === "Escape") {
+                evento.stopPropagation();
+                setAbierto(false);
+                boton.current.focus();
+            }
+        }}>
+            <button type="button" ref={boton} className={className}
+                aria-label={`Cambiar tema. Actual: ${temas[tema]}`}
+                title="Cambiar tema" aria-expanded={abierto} aria-controls={id}
+                onClick={() => {
+                    if (!abierto) onAbrir?.();
+                    setAbierto(!abierto);
+                }}>
+                <span aria-hidden="true" className={`vc-muestra muestra-${tema}`} />
+            </button>
+            {abierto && (
+                <div className="vc-paleta" role="group" aria-label="Temas" id={id}>
+                    {Object.entries(temas).map(([clave, nombre]) => (
+                        <button key={clave} type="button" aria-pressed={tema === clave}
+                            onClick={() => {
+                                onCambiarTema(clave);
+                                setAbierto(false);
+                                boton.current.focus();
+                            }}>
+                            <span aria-hidden="true" className={`vc-muestra muestra-${clave}`} />
+                            {nombre}
+                            {clave === tema && <span aria-hidden="true">✓</span>}
+                        </button>
+                    ))}
+                </div>
             )}
-        </button>
+        </div>
     );
 }

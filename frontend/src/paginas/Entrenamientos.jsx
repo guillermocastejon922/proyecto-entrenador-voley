@@ -1,3 +1,4 @@
+import ImportarSesion from "../componentes/ImportarSesion";
 import { useState } from "react";
 import FormularioEntrenamiento from "../componentes/FormularioEntrenamiento";
 import DetalleEntrenamiento from "./DetalleEntrenamiento";
@@ -8,8 +9,9 @@ import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntren
 export default function Entrenamientos({
     tema,
     entrenamientos = [],
-    onCrearEntrenamiento,
+    onCrearEntrenamiento, onImportarSesion,
     onGuardarSesion,
+    onEliminar, onCopia, estadoBiblioteca,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
     onCambiosPendientes,
@@ -38,7 +40,7 @@ export default function Entrenamientos({
 
         // Asignar un identificador nuevo.
         copia.id = crypto.randomUUID();
-        copia.titulo = `${entrenamiento.titulo} (copia)`;
+        copia.titulo = `${entrenamiento.titulo.slice(0, 192)} (copia)`;
 
         // Cada ejercicio también tendrá un ID independiente.
         copia.ejercicios = (entrenamiento.ejercicios ?? []).map(
@@ -62,6 +64,12 @@ export default function Entrenamientos({
                 {seleccionado ? (
                     <DetalleEntrenamiento
                         entrenamiento={seleccionado}
+                        onEliminar={(id) => {
+                            onEliminar(id);
+                            setEntrenamientoId(null);
+                        }}
+                        estadoBiblioteca={estadoBiblioteca}
+                        onCopia={onCopia}
                         onGuardarSesion={onGuardarSesion}
                         ejerciciosBiblioteca={ejerciciosBiblioteca}
                         onActualizar={(actualizar) =>
@@ -110,10 +118,15 @@ export default function Entrenamientos({
                             )}
                         </header>
 
-                        <p className="bv-aviso">
-                            Pulsa «Guardar sesión» en el detalle para conservar los cambios
-                            al recargar o cerrar sesión.
-                        </p>
+                        {!mostrarFormulario && !mostrarOpciones && (
+                            <ImportarSesion onImportar={sesion => {
+                                onImportarSesion(sesion);
+                                setEntrenamientoId(sesion.id);
+                            }} />
+                        )}
+                        {entrenamientos.some(s => s.pendiente) && (
+                            <p className="bv-aviso">Hay cambios sin guardar. Abre la sesión y pulsa «Guardar sesión» antes de salir.</p>
+                        )}
 
                         {mostrarFormulario ? (
                             <section
@@ -124,7 +137,7 @@ export default function Entrenamientos({
                                     propuesta={propuestaIA}
                                     onGuardar={(nuevo) => {
                                         onCrearEntrenamiento(nuevo);
-                                        if (propuestaIA) setEntrenamientoId(nuevo.id);
+                                        setEntrenamientoId(nuevo.id);
                                         setPropuestaIA(null);
                                         setMostrarFormulario(false);
                                     }}
@@ -151,7 +164,7 @@ export default function Entrenamientos({
                                         key={entrenamiento.id}
                                     >
                                         <div className="bv-etiquetas">
-                                            <span className="bv-tipo">
+                                            <span className="bv-tipo" data-pendiente={entrenamiento.pendiente}>
                                                 {!entrenamiento.idServidor ? "Borrador"
                                                     : entrenamiento.pendiente ? "Cambios pendientes" : "Guardada"}
                                             </span>
@@ -163,7 +176,8 @@ export default function Entrenamientos({
                                             className="bv-secundario"
                                             dateTime={entrenamiento.fecha}
                                         >
-                                            {entrenamiento.fecha.split("-").reverse().join("/")}
+                                            {new Intl.DateTimeFormat("es-ES", { dateStyle: "long" })
+                                                .format(new Date(entrenamiento.fecha + "T12:00:00"))}
                                         </time>
 
                                         <p className="entrenamiento-resumen">

@@ -15,12 +15,12 @@ import {
 } from "./servicios/autenticacion";
 import Cabecera from "./componentes/Cabecera";
 import "./paginas/BibliotecaEjercicios.css";
+import "./estilos/encinas.css";
 
 function leerTema() {
   try {
-    return localStorage.getItem("voley-tema") === "oscuro"
-      ? "oscuro"
-      : "claro";
+    const tema = localStorage.getItem("voley-tema");
+    return ["claro", "oscuro", "encinas"].includes(tema) ? tema : "claro";
   } catch {
     return "claro";
   }
@@ -161,10 +161,7 @@ export default function App() {
     };
   }, [entrenador, intentoEjercicios]);
 
-  // Cambiar entre tema claro y oscuro.
-  function cambiarTema() {
-    const nuevoTema = tema === "claro" ? "oscuro" : "claro";
-
+  function cambiarTema(nuevoTema) {
     setTema(nuevoTema);
 
     try {
@@ -213,7 +210,6 @@ export default function App() {
   async function gestionarLogin(datos) {
     const usuario = await iniciarSesion(datos);
 
-    setTema(leerTema());
     setPantalla("biblioteca");
     setErrorSalida("");
     setEntrenador(usuario);
@@ -300,6 +296,8 @@ export default function App() {
   if (!entrenador) {
     return (
       <Acceso
+        tema={tema}
+        onCambiarTema={cambiarTema}
         onLogin={gestionarLogin}
         onRegister={registrarEntrenador}
       />
@@ -342,9 +340,13 @@ export default function App() {
         ) : (
         <Entrenamientos
           onGuardarSesion={persistirSesion}
+          onEliminar={(id) => setEntrenamientos(lista => lista.filter(s => s.id !== id))}
+          onCopia={(ejercicio) => setEjercicios(lista => [...lista, ejercicio])}
+          estadoBiblioteca={cargandoEjercicios ? "Cargando biblioteca…" : errorEjercicios}
           tema={tema}
           entrenamientos={entrenamientos}
           ejerciciosBiblioteca={ejercicios}
+          onImportarSesion={sesion => setEntrenamientos(lista => [sesion, ...lista])}
           onCrearEntrenamiento={(nuevo) => {
             setEntrenamientos((anteriores) => [
               ...anteriores,

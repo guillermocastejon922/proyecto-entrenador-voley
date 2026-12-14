@@ -32,7 +32,7 @@ export default function SelectorCreacionEntrenamiento({
             const propuesta = await generarEntrenamientoIA(texto);
             if (peticionActual.current !== peticion) return;
 
-            onPropuestaGenerada(propuesta);
+            onPropuestaGenerada({ ...propuesta, indicaciones: texto });
         } catch (error) {
             if (peticionActual.current === peticion) {
                 setErrorIA(error.message || "No se pudo generar el entrenamiento.");

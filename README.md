@@ -13,7 +13,7 @@ La aplicación reúne en un mismo sitio los ejercicios y las sesiones que un ent
 - Importación y exportación de ejercicios y entrenamientos en JSON.
 - Generación de PDF de entrenamientos con paginación automática y envío por correo con el PDF adjunto mediante Brevo.
 
-**Estado de la interfaz.** React ya utiliza la API para la autenticación, la biblioteca, la consulta del catálogo, el listado y guardado de entrenamientos y la generación de propuestas con IA. La integración en React de las operaciones de intercambio JSON, descarga PDF y envío por correo está pendiente en esta revisión. Estas operaciones están disponibles en la API.
+**Estado de la interfaz.** React utiliza la API para la autenticación, la biblioteca de ejercicios, el catálogo de materiales, la gestión de entrenamientos y la generación de propuestas con IA. Desde la interfaz se pueden importar y exportar ejercicios y entrenamientos en JSON, descargar entrenamientos en PDF y enviarlos por correo con el PDF adjunto.
 
 ## Tecnologías
 
@@ -177,6 +177,5 @@ Los informes se generan en `backend/target/surefire-reports/`. Las pruebas de in
 
 ## Posibles mejoras futuras
 
-- Completar la integración en React de las operaciones de intercambio JSON, descarga PDF y envío por correo.
 - Automatizar las pruebas de extremo a extremo desde el navegador y su ejecución en GitHub Actions.
 - Incorporar un historial de sesiones con filtros por fecha y objetivo.

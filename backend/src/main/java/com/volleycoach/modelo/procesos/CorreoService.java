@@ -21,12 +21,16 @@ import java.util.Map;
 import com.volleycoach.excepciones.DatosInvalidosException;
 import java.util.LinkedHashMap;
 import org.springframework.web.client.RestClientException;
+import com.volleycoach.modelo.beans.Entrenamiento;
+import java.io.IOException;
+import java.util.Base64;
 
 @Service
 public class CorreoService {
 
         private final RestClient brevoClient;
         private final EjercicioService ejercicioService;
+        private final EntrenamientoPdfService pdfService;
 
         @Value("${BREVO_API_KEY:}")
         private String apiKey;
@@ -35,10 +39,12 @@ public class CorreoService {
 
         public CorreoService(
                         @Qualifier("brevoClient") RestClient brevoClient,
-                        EjercicioService ejercicioService) {
+                        EjercicioService ejercicioService,
+                        EntrenamientoPdfService pdfService) {
 
                 this.brevoClient = brevoClient;
                 this.ejercicioService = ejercicioService;
+                this.pdfService = pdfService;
         }
 
         // Envía un entrenamiento al correo indicado.
@@ -51,17 +57,41 @@ public class CorreoService {
 
                 EntrenamientoGeneradoDTO entrenamiento = datos.getEntrenamiento();
                 validarEntrenamiento(entrenamiento);
+                // Generamos el PDF utilizando los datos del entrenamiento.
+                Entrenamiento sesion = new Entrenamiento();
 
-                // Construimos la petición para Brevo.
+                sesion.setTitulo(entrenamiento.getTitulo());
+                sesion.setFecha(datos.getFecha());
+                sesion.setObjetivos(entrenamiento.getObjetivos());
+                sesion.setEjercicios(entrenamiento.getEjercicios());
+
+                String pdfBase64;
+
+                try {
+
+                        byte[] pdf = pdfService.generar(sesion);
+
+                        pdfBase64 = Base64.getEncoder().encodeToString(pdf);
+
+                } catch (IOException e) {
+
+                        throw new CorreoException(
+                                        "No se ha podido generar el PDF del entrenamiento.", e);
+                }
+
+                // Construimos la peticion para Brevo con el PDF adjunto.
                 Map<String, Object> peticion = Map.of(
                                 "sender", Map.of(
                                                 "name", "VolleyCoach",
                                                 "email", REMITENTE),
                                 "to", List.of(
-                                                Map.of(
-                                                                "email", datos.getDestinatario())),
+                                                Map.of("email", datos.getDestinatario())),
                                 "subject", "VolleyCoach - " + entrenamiento.getTitulo(),
-                                "textContent", construirContenido(datos));
+                                "textContent", construirContenido(datos),
+                                "attachment", List.of(
+                                                Map.of(
+                                                                "name", "entrenamiento-volleycoach.pdf",
+                                                                "content", pdfBase64)));
 
                 try {
 

@@ -51,6 +51,14 @@ public class EntrenamientoPdfService {
             return null;
         }
 
+        return generar(entrenamiento);
+    }
+
+    // Genera un PDF a partir de los datos de un entrenamiento.
+    // Permite reutilizar el generador para el envio por correo.
+    public byte[] generar(Entrenamiento entrenamiento)
+            throws IOException {
+
         try (PDDocument documento = new PDDocument();
                 ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
 

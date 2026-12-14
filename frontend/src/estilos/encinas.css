@@ -1,0 +1,262 @@
+/* Selector compartido. El menú es accesible también con Tab y Escape. */
+.vc-temas { position: relative; flex: none; }
+.vc-temas > button { padding: 9px 11px; }
+.vc-muestra {
+    display: inline-block;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #8887;
+    flex-shrink: 0;
+}
+.muestra-claro { background: linear-gradient(125deg,#dceafb 47%,#234b76 48%); }
+.muestra-oscuro { background: linear-gradient(125deg,#101513 47%,#66d9a0 48%); }
+.muestra-encinas { background: linear-gradient(125deg,#131316 37%,#de2337 38% 66%,#f0c470 67%); }
+.vc-paleta {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    width: 222px;
+    padding: 6px;
+    background: var(--bv-panel,var(--tarjeta));
+    color: var(--bv-texto,var(--texto));
+    border: 1px solid var(--bv-borde,var(--borde));
+    border-radius: 14px;
+    box-shadow: 0 12px 36px #0003;
+}
+.vc-paleta button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    color: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+}
+.vc-paleta button[aria-pressed=true], .vc-paleta button:hover {
+    background: var(--bv-suave,var(--campo));
+    color: var(--bv-principal,var(--principal));
+}
+.vc-paleta button span + span { margin-left: auto; }
+@media (max-width:1000px) {
+    .vc-cuenta .vc-temas { display:none; }
+    .vc-controles-movil .vc-paleta { right:-54px; }
+}
+.vc-cabecera, .acceso-cabecera { position:relative; z-index:10; }
+.vc-controles-movil:has(.vc-paleta) { z-index: 12; }
+
+/* Encinas Volley. El dorado identifica selección y foco. Rojo para la acción principal. */
+.biblioteca[data-tema="encinas"], .acceso[data-tema="encinas"] {
+    --bv-fondo: #0c0c0f;
+    --bv-panel: #18181d;
+    --bv-campo: #101014;
+    --bv-borde: #454349;
+    --bv-texto: #fffaf1;
+    --bv-secundario: #c3bfc1;
+    --bv-principal: #f0c574;
+    --bv-hover: #ffda92;
+    --bv-boton-texto: #20160a;
+    --bv-suave: #33291e;
+    --bv-error: #ff929b;
+    --bv-correcto: #a4dfbb;
+    --fondo: var(--bv-fondo);
+    --tarjeta: var(--bv-panel);
+    --campo: var(--bv-campo);
+    --borde: var(--bv-borde);
+    --texto: var(--bv-texto);
+    --secundario: var(--bv-secundario);
+    --principal: var(--bv-principal);
+    --principal-hover: var(--bv-hover);
+    --texto-boton: var(--bv-boton-texto);
+    --correcto: var(--bv-correcto);
+    --error: var(--bv-error);
+    --desactivado: #38373d;
+    --sombra: 0 16px 48px #0005;
+    color-scheme: dark;
+    background: radial-gradient(ellipse at 86% 0%, #50131f55, transparent 48rem), var(--bv-fondo);
+}
+.biblioteca[data-tema="encinas"]::before, .acceso[data-tema="encinas"]::before {
+    background: #d3b06b;
+    mask: url("/fondo-voley.png") repeat center top / 540px;
+    opacity: .043;
+}
+[data-tema="encinas"] .vc-cabecera, .acceso[data-tema="encinas"] .acceso-cabecera {
+    background: #111114;
+    border-bottom: 1px solid #493932;
+    box-shadow: inset 0 3px #be172b;
+}
+[data-tema="encinas"] .vc-marca { color: #f0c574; letter-spacing: .04em; font-weight: 800; }
+[data-tema="encinas"] .vc-marca-nombre { color: #fffaf1; }
+[data-tema="encinas"] .bv-boton:not(.secundario,.peligro),
+.acceso[data-tema="encinas"] .acceso-boton:not(:disabled) {
+    color: white;
+    background: #c61830;
+    border-color: #ef4053;
+    box-shadow: 0 3px 12px #42041240;
+}
+[data-tema="encinas"] .bv-boton:not(.secundario,.peligro):enabled:hover,
+.acceso[data-tema="encinas"] .acceso-boton:enabled:hover { background:#db1630; }
+.biblioteca[data-tema="encinas"] .vc-navegacion .bv-boton {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--bv-secundario);
+    border-radius: 0;
+}
+.biblioteca[data-tema="encinas"] .vc-navegacion [aria-current=page].bv-boton,
+.biblioteca[data-tema="encinas"] .vc-navegacion .bv-boton:enabled:hover {
+    color: var(--bv-principal);
+    background: transparent;
+    box-shadow: inset 0 -3px #df2035;
+}
+[data-tema="encinas"] .bv-presentacion {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid #56343a;
+    padding: 28px 32px;
+    background: linear-gradient(112deg,#201a1e,#121115 64%,#3b0f18);
+    min-height: 192px;
+}
+[data-tema="encinas"] .bv-presentacion::after {
+    content: "";
+    position:absolute;
+    inset: 0 0 0 auto;
+    width: 40%;
+    z-index:-1;
+    background: url("/encinas-pista.svg") center right / auto 110% no-repeat;
+}
+[data-tema="encinas"] .bv-presentacion > div { flex: 0 0 100%; }
+[data-tema="encinas"] .bv-presentacion h1 { margin-bottom: 6px; font-weight: 850; }
+[data-tema="encinas"] .bv-presentacion .bv-secundario { margin: 0; max-width: 60%; }
+[data-tema="encinas"] .bv-antetitulo::before,
+[data-tema="encinas"] .acceso-antetitulo::before {
+    content: "";
+    display:inline-block;
+    width: 16px;
+    height: .85em;
+    transform: skew(-25deg);
+    background: linear-gradient(to right,#ec263e 42%,transparent 42% 60%,#efbe66 60%);
+    margin: 0 10px 0 3px;
+}
+[data-tema="encinas"] .bv-panel, [data-tema="encinas"] .bv-ejercicio {
+    background: linear-gradient(135deg,#1d1d22,var(--bv-panel) 65%);
+    border-color: #38373e;
+    box-shadow: 0 8px 26px #0002;
+}
+[data-tema="encinas"] .bv-formulario, [data-tema="encinas"] .acceso-tarjeta {
+    border-top: 3px solid #d52037;
+}
+[data-tema="encinas"] .bv-ejercicio[open], [data-tema="encinas"] .bv-opcion:has(:checked) {
+    border-color: var(--bv-principal);
+}
+[data-tema="encinas"] .bv-campo :is(input,textarea,select),
+[data-tema="encinas"] .acceso-campo input { border-color:#646169; }
+[data-tema="encinas"] :is(button,input,select,textarea,summary):focus-visible {
+    outline: 3px solid var(--bv-principal); outline-offset: 3px;
+}
+[data-tema="encinas"] .entrenamiento-tarjeta { border-left: 3px solid #c91830; }
+[data-tema="encinas"] .entrenamiento-numero { background: #b3162b; color: white; }
+[data-tema="encinas"] .bv-tipo { border:1px solid #624b2c; }
+[data-tema="encinas"] .sesion-selector-fila .sesion-boton-anadir:disabled {
+    color: #c7c7ca; background: #39383d; border-color:#535159; opacity:1;
+}
+.acceso[data-tema="encinas"] .acceso-contenido::before,
+.acceso[data-tema="encinas"] .acceso-contenido::after { display:none; }
+.acceso[data-tema="encinas"] .acceso-contenido {
+    grid-template-columns: minmax(0, 530px) minmax(365px,432px);
+    gap: clamp(24px,6vw,110px);
+    justify-content: center;
+}
+.encinas-portada {
+    width:100%;
+    background: url("/encinas-pista.svg") center top / contain no-repeat;
+    padding-top: 63%;
+    text-align:center;
+    font: italic 950 clamp(2.6rem,5vw,4.6rem)/.92 Arial,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -.075em;
+}
+.encinas-portada span { display:block; }
+.encinas-portada span + span { color: var(--principal); }
+@media (max-width: 960px) {
+    [data-tema="encinas"] .bv-presentacion::after { background-size:contain; right:-3%; }
+    [data-tema="encinas"] .bv-presentacion h1 { max-width: 63%; font-size:clamp(1.7rem,4vw,2.4rem); }
+}
+@media (max-width: 780px) {
+    .acceso[data-tema="encinas"] .acceso-contenido { grid-template-columns: minmax(0,432px); }
+    .encinas-portada { display:none; }
+    .acceso[data-tema="encinas"] .acceso-tarjeta {
+        background: url("/encinas-pista.svg") right -15px top -1px / 116px auto no-repeat, var(--tarjeta);
+    }
+    .acceso[data-tema="encinas"] .acceso-antetitulo { max-width: calc(100% - 86px); }
+}
+@media (max-width: 640px) {
+    [data-tema="encinas"] .bv-presentacion { padding:20px; }
+    [data-tema="encinas"] .bv-presentacion h1 { font-size:clamp(1.45rem,6vw,2rem); max-width:100%; overflow-wrap:anywhere; }
+    [data-tema="encinas"] .bv-presentacion::after { background-position:top right; width:34%; top:0; }
+    [data-tema="encinas"] .bv-presentacion .bv-antetitulo { max-width:65%; min-height:36px; }
+    [data-tema="encinas"] .bv-presentacion .bv-secundario { max-width:100%; font-size:.92rem; }
+    .bv-marca.vc-marca { letter-spacing:.01em; }
+}
+
+/* Controles de biblioteca, revisión y detalle en los tres temas. */
+.vc-archivos, .vc-acciones-sesion, .vc-resumen {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.vc-archivos { margin: -4px 0 20px; justify-content: flex-end; }
+.vc-archivos .bv-aviso { flex-basis:100%; margin:0; }
+.vc-acciones-sesion > span { flex:1 1 155px; }
+.vc-resumen { gap:6px; margin:14px 0; }
+.vc-resumen span {
+    font-size:.84rem;
+    color:var(--bv-secundario);
+    padding:4px 9px;
+    background:var(--bv-campo);
+    border-radius:6px;
+}
+.vc-regenerar {
+    padding:14px 16px;
+    margin:0 0 22px;
+    border-radius:10px;
+    background:var(--bv-campo);
+}
+.vc-regenerar summary { font-weight:650; color:var(--bv-principal); }
+.vc-regenerar[open] summary { margin-bottom:15px; }
+.entrenamiento-detalle .bv-aviso .bv-error { overflow-wrap:anywhere; }
+.entrenamiento-tarjeta time { color:var(--bv-secundario); font-weight:600; }
+.entrenamiento-tarjeta .bv-tipo[data-pendiente="true"] { border:1px dashed currentColor; }
+.sesion-opcion form { display:flex; flex:1; flex-direction:column; }
+.sesion-opcion form button { margin-top:auto; }
+.biblioteca .entrenamiento-ejercicio .bv-acciones { gap:8px; }
+.biblioteca .entrenamiento-ejercicio .bv-boton { font-size:.88rem; padding:9px 12px; }
+.biblioteca .sesion-selector-fila .sesion-boton-anadir:disabled {
+    color: var(--bv-secundario);
+    background: color-mix(in srgb,var(--bv-borde) 40%,var(--bv-panel));
+    border-color: var(--bv-borde);
+    box-shadow:none;
+    opacity:1;
+    cursor:not-allowed;
+}
+@media (max-width:640px) {
+    .vc-archivos button, .vc-acciones-sesion button { flex:1 1 auto; padding:10px 9px; font-size:.9rem; }
+    .vc-acciones-sesion > span { flex-basis:100%; }
+    .vc-acciones-sesion button:last-child { flex-basis:100%; }
+    .biblioteca .entrenamiento-ejercicio .bv-acciones > button { flex:1 1 auto; }
+    .biblioteca .entrenamiento-ejercicio .bv-acciones { width:100%; }
+    .biblioteca .entrenamiento-ejercicio .bv-acciones > button:nth-last-child(-n+3) { padding:9px; }
+    [data-tema="encinas"] .bv-presentacion .bv-antetitulo { min-height:clamp(36px,12vw,80px); }
+}
+@media (max-width:360px) {
+    .vc-cabecera-interior .vc-marca { font-size:.86rem; gap:4px; }
+    .vc-controles-movil > .bv-boton { padding-inline:10px; }
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" fill="none">
+  <defs>
+    <linearGradient id="rojo" x2=".95" y2=".6">
+      <stop stop-color="#6b0816"/><stop offset=".55" stop-color="#d11a2b"/><stop offset="1" stop-color="#900d1c"/>
+    </linearGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2=".78" y2="1">
+      <stop stop-color="#ffedb9"/><stop offset=".4" stop-color="#ebb955"/><stop offset="1" stop-color="#a36d25"/>
+    </linearGradient>
+    <radialGradient id="sombra" cx=".35" cy=".2" r=".83">
+      <stop stop-color="white" stop-opacity=".14"/><stop offset=".48" stop-opacity="0"/><stop offset="1" stop-opacity=".38"/>
+    </radialGradient>
+    <pattern id="trama" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".95" fill="#ffdb92" opacity=".46"/>
+    </pattern>
+    <g id="ala" stroke="#121015" stroke-width="3">
+      <path d="M0 0 Q55 -36 0 -100 A100 100 0 0 1 86.603 50 Q4 65 0 0Z" fill="#19171b"/>
+      <path d="M0 -100 Q55 -36 0 0 Q1 15 10 26 Q88 -17 34 -94 A100 100 0 0 0 0 -100Z" fill="url(#oro)"/>
+      <path d="M34 -94 Q88 -17 10 26 Q19 42 39 48 Q109 8 71 -70 A100 100 0 0 0 34 -94Z" fill="url(#rojo)"/>
+      <path d="M71 -70 Q109 8 39 48 Q56 55 86.6 50 A100 100 0 0 0 71 -70Z" fill="url(#trama)"/>
+    </g>
+  </defs>
+  <path d="M46 330 268 0H531L309 330Z" fill="url(#rojo)"/>
+  <path d="M13 330 235 0M353 330 575 0" stroke="#ddaf60" stroke-width="2"/>
+  <path d="M27 330 249 0M331 330 553 0" stroke="#b91226" stroke-width="10"/>
+  <path d="M0 320 214 0H276L54 330H0ZM374 330 540 85V330Z" fill="url(#trama)" opacity=".55"/>
+  <g transform="translate(296 165) rotate(-17)">
+    <circle r="144" stroke="#ffe0a2" stroke-opacity=".5"/>
+    <circle r="136" stroke="#ffe0a2" stroke-dasharray="1 6" stroke-width="5"/>
+    <circle r="116" fill="#120f12" stroke="url(#oro)" stroke-width="2"/>
+    <g transform="scale(1.09)">
+      <use href="#ala"/><use href="#ala" transform="rotate(120)"/><use href="#ala" transform="rotate(240)"/>
+      <circle r="100" fill="url(#sombra)" stroke="#ffdb91" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

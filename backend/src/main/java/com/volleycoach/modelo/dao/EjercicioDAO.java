@@ -19,4 +19,7 @@ public interface EjercicioDAO {
 
     /** Devuelve false si no existe o pertenece a otra cuenta. */
     boolean eliminar(int entrenadorId, int ejercicioId);
+
+    /** Inserta todas las filas y devuelve el número de ejercicios confirmados. */
+    int guardarLote(int entrenadorId, ArrayList<Ejercicio> ejercicios);
 }

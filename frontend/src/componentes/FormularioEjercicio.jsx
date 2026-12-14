@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { confirmarDescarte } from "../servicios/alertas";
-import { tipos, objetivos, materiales } from "../datos/catalogos";
+import { tipos, objetivos } from "../datos/catalogos";
+import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 function enteroPositivo(valor) {
     if (String(valor).trim() === "") return null;
@@ -11,8 +12,13 @@ function enteroPositivo(valor) {
 
 export default function FormularioEjercicio({
     ejercicioInicial,
+    esEdicion = false,
+    materiales,
     onGuardar,
+    guardando,
+    errorGuardado,
     onCancelar,
+    onCambiosPendientes,
 }) {
     const [formulario, setFormulario] = useState(() => ({
         titulo: ejercicioInicial?.titulo ?? "",
@@ -32,11 +38,13 @@ export default function FormularioEjercicio({
     const valoresIniciales = useRef(JSON.stringify(formulario));
     const confirmandoCancelacion = useRef(false);
 
+    const hayCambios =
+        JSON.stringify(formulario) !== valoresIniciales.current;
+
+    useCambiosSinGuardar(hayCambios, onCambiosPendientes);
+
     async function intentarCancelar() {
         if (confirmandoCancelacion.current) return;
-
-        const hayCambios =
-            JSON.stringify(formulario) !== valoresIniciales.current;
 
         if (!hayCambios) {
             onCancelar();
@@ -215,7 +223,7 @@ export default function FormularioEjercicio({
                 <div>
                     <p className="bv-antetitulo">DISEÑA TU EJERCICIO</p>
                     <h2 id="titulo-formulario">
-                        {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
+                        {esEdicion ? "Editar ejercicio" : "Nuevo ejercicio"}
                     </h2>
                 </div>
                 <button type="button" className="bv-boton secundario" onClick={intentarCancelar}>
@@ -367,11 +375,25 @@ export default function FormularioEjercicio({
                     </button>
                 </fieldset>
 
+                {errorGuardado && (
+                    <p className="alert alert-danger" role="alert">
+                        {errorGuardado}
+                    </p>
+                )}
+
                 <div className="bv-acciones">
-                    <button type="submit" className="bv-boton">
-                        {ejercicioInicial ? "Guardar cambios" : "Crear ejercicio"}
+                    <button type="submit" className="bv-boton" disabled={guardando}>
+                        {guardando
+                            ? "Guardando…"
+                            : esEdicion ? "Guardar cambios" : "Crear ejercicio"}
                     </button>
-                    <button type="button" className="bv-boton secundario" onClick={intentarCancelar}>
+
+                    <button
+                        type="button"
+                        className="bv-boton secundario"
+                        onClick={intentarCancelar}
+                        disabled={guardando}
+                    >
                         Cancelar
                     </button>
                 </div>

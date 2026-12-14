@@ -1,55 +1,156 @@
-# VolleyCoach: instrucciones actuales para Codex de Acceso a Datos
-Actualización 13/11/2026. Sustituye las instrucciones históricas del 12/11; el historial permanece en Git. Lee este archivo una vez y después los archivos necesarios, sin cargar de nuevo todos los PDF.
+# Acceso a Datos en VolleyCoach
 
-## Estado verificado y alcance
-Repo: https://github.com/guillermocastejon922/proyecto-entrenador-voley
-Referencias revisadas antes de esta actualización: ivan da07d37; main a5ebb7b; guille b0deb1a; josele 88025ca. Haz fetch antes de decidir porque las ramas están avanzando.
-main e ivan YA incluyen Spring Boot, seguridad, driver MySQL, Entrenador, ConexionBD, EntrenadorDAO/Impl, EjercicioDAO/Impl y excepciones. No crees otro proyecto ni repitas ese trabajo.
-En la revisión anterior de ivan, el controlador solo validaba en /api/ejercicios/prueba y la autenticación usaba InMemoryUserDetailsManager. No tomar esa fotografía como estado actual de todas las ramas: Guille confirma que ha creado AuthService.java y PersistenciaConfig.java y registrado EntrenadorDAO en Spring. Revisar los cambios remotos antes de trabajar; Guille se encarga de conectar registro, login, seguridad y CRUD con los DAO.
-React ya utiliza material como array y máximo opcional; catálogo aún provisional. Hay biblioteca y entrenamientos de prueba. No afirmar integración completa.
+Actualizado el 11/12/2026. Al iniciar una tarea de Acceso a Datos, leer este
+archivo y consultar las referencias necesarias.
 
-Reparto: AD = esquema/JDBC/DAO/transacciones/pruebas/archivos; Guille = servicios, HTTP, seguridad, BCrypt; Josele = React. Trabaja en ivan, preserva cambios locales y explica en español con Java clásico. No JPA/Hibernate ni lambdas innecesarias. No modificar frontend, seguridad o contratos compartidos unilateralmente.
+## Estado actual
 
-## Pruebas: hechos separados
-- persistencia-jdbc.md reportó una ejecución con 66 correctas incluyendo 7 MySQL.
-- La ejecución directa registrada en ivan da07d37 hizo 66 contabilizadas: 59 correctas, 7 MySQL omitidas, cero fallos/errores. RUN_MYSQL_TESTS no estaba activo.
-- guille b0deb1a documenta otra ejecución con 71 correctas incluyendo 7 MySQL.
-Son contextos distintos. Esta revisión no ejecutó tests; no atribuyas resultados a otro commit. La corrección del wrapper Windows Target[0] ya está documentada en ivan. El comando normal es ./mvnw.cmd test desde backend; validar-ad.ps1 usa una copia temporal y no es la ruta principal.
-Ver persistencia-jdbc.md para detalle, configuración y pruebas MySQL aisladas.
+- `ivan` incorpora `origin/integracion-06-12` en `9b8b1e5` mediante
+  fast-forward, sin conflictos.
+- El backend, driver MySQL, ConexionBD, EntrenadorDAO/Impl, EjercicioDAO/Impl
+  y excepciones ya existen; no duplicarlos.
+- MaterialDAO ya existía y se ha reutilizado sin cambiar sus firmas:
+  ArrayList<String> listar(); boolean existe(String nombre);
+- MaterialDAOImpl usa ConexionBD por constructor, PreparedStatement y
+  try-with-resources. listar ordena según MySQL por nombre y devuelve lista
+  vacía sin filas. existe compara ambos operandos con CAST AS BINARY:
+  igualdad exacta de mayúsculas, tildes y espacios, incluidos los finales,
+  independiente de la collation. Null devuelve false sin conectar.
+  Sin inserciones ni normalizaciones. Error SQL -> AccesoDatosException
+  conservando la causa. El catálogo conserva la clave por nombre y no tiene bean Material.
+- `MaterialDAOImpl` cuenta con 8 pruebas unitarias y 8 pruebas MySQL.
+  Las MySQL insertan nombres únicos dentro de una transacción revertida:
+  no borran datos ajenos ni exigen vaciar el catálogo existente.
+  Lista vacía y errores SQL se comprueban con mocks.
+- La integración registra `MaterialDAOImpl` como bean `MaterialDAO` en
+  `PersistenciaConfig`, registra `MaterialService` con `@Service` y activa
+  `MaterialController` con `@RestController` para `GET /api/materiales`.
+  La corrección de CORS establece `http://localhost:5173` como origen
+  predeterminado del frontend.
+- Guille y Josele aprobaron el 08/12/2026 los cinco valores exactos del
+  catálogo: `balon`, `cono`, `red`, `aro` y `peto`. Son los valores del
+  contrato JSON. Las etiquetas visuales pueden llevar tilde.
+- Están preparados el [SQL de carga](../base-datos/02_catalogo_materiales.sql)
+  para un esquema existente y la
+  [instalación completa](../base-datos/03_instalacion_volleycoach.sql) para una
+  base nueva. El usuario cargó el catálogo en su base `volleycoach` el
+  08/12/2026. Los [resultados de la captura](persistencia-jdbc.md#carga-de-materiales-en-mysql)
+  acreditan los cinco nombres y sus bytes en esa base.
 
-## Primer encargo ejecutable
-Implementa MaterialDAO y MaterialDAOImpl, lectura del catálogo existente, más pruebas. No necesita conocer aún la lista oficial de materiales ni tablas nuevas.
-1. git status, rama, instrucciones locales y git fetch origin; conserva cambios y revisa diferencias antes de actualizar ivan. Lee documentacion/siguiente-bloque-ad.md.
-2. Revisa base-datos/01_esquema.sql, ConexionBD, las excepciones DAO, los tests existentes y los contratos más recientes. Comprueba si alguien ya creó MaterialDAO; reutiliza en ese caso.
-3. Usa el contrato siguiente, confirmado expresamente por Guille el 13/11/2026. No es necesario volver a solicitar aprobación de estas firmas ni crear un bean Material. Clase bajo com.volleycoach.modelo.dao, inyección por constructor de ConexionBD y patrón de errores existente.
-```java
-ArrayList<String> listar();
-boolean existe(String nombre);
-```
-listar: SELECT nombre FROM material ORDER BY nombre; lista vacía si no hay datos.
-existe: true solo si el nombre canónico exacto está almacenado; false si no existe, incluyendo null. Define y prueba esa política. No aplicar trim/minúsculas ni usar la collation para aceptar variantes silenciosamente. Una consulta parametrizada puede recuperar el candidato y confirmar con String.equals, evitando convertir balon/balón por accidente.
-PreparedStatement, try-with-resources, sin conexiones globales. Fallo SQL -> AccesoDatosException con causa, nunca lista vacía/false. No insertar materiales desde el DAO de ejercicios.
-4. Prueba listado vacío/ordenado, existencia exacta, variante de mayúsculas/tildes/espacios, null y error de conexión; prueba real aislada en volleycoach_test con datos propios y limpieza selectiva. No exigir al entorno una tabla vacía si contiene datos de otros tests; usa aislamiento o una prueba unitaria para ese caso.
-5. Ejecuta los tests existentes con el wrapper; MySQL solo si la URL es volleycoach_test y las credenciales locales están disponibles. Reporta correctos, fallos y omitidos; no inventes resultados.
-6. Actualiza documentación con archivos cambiados y comandos/resultados. No fusionar main ni tocar ramas ajenas. Comunica los resultados al usuario para que los comparta con el equipo ANTES de abrir otro Pull Request; no lo abras automáticamente.
+## Reparto vigente y límites
 
-## Acuerdos confirmados y carga pendiente
-Guille confirmó mantener material y ejercicio_material, sin ID numérico y con JSON nombre + cantidad. Los nombres canónicos se escriben en minúsculas y sin tildes; React puede mostrar etiquetas con tildes. balon, cono, red, aro y peto son válidos, pero la lista definitiva puede ampliarse y está pendiente de confirmación con Guille y Josele.
-Implementar y probar el DAO ahora con datos aislados. Preparar base-datos/02_catalogo_materiales.sql a partir de siguiente-bloque-ad.md, marcado como borrador NO autorizado para carga compartida. No ejecutarlo sobre volleycoach ni automatizar su carga al arrancar. Revisar variantes existentes antes de cualquier carga; no borrar ni renombrar referencias automáticamente.
-Guille registra MaterialDAO en PersistenciaConfig.java, crea GET /api/materiales y valida los materiales en EjercicioService. React obtendrá el catálogo por API y MySQL será su fuente de verdad.
-No modificar AuthService.java, SecurityConfig.java, AuthController.java, EjercicioService.java ni PersistenciaConfig.java sin coordinación previa. Tampoco duplicar su integración en otras clases.
-La normalización del email corresponde al servicio: trim().toLowerCase(Locale.ROOT), tanto en registro como en login. El DAO conserva el email recibido y no lo normaliza.
-Guille comunica que su rama está sincronizada con main y que superó 71 pruebas, incluidas 7 MySQL. Es un resultado reportado por él; esta actualización documental no ejecuta ni verifica esas pruebas.
+- **Iván (AD)** mantiene SQL, los DAO JSON de ejercicios y sesiones, el guardado
+  JDBC atómico de ejercicios por lote, la persistencia relacional de sesiones,
+  las pruebas y la documentación de Acceso a Datos.
+- **Guille (PSP)** mantiene servicios, validación de negocio, integración y registro
+  en Spring, controladores, seguridad y coordinación de importaciones y descargas.
+  PDF para imprimir, TXT adjunto y envío de correo corresponden a PSP.
+- **Josele** mantiene React y su conexión con la API. Su rama conecta la biblioteca
+  y consulta los materiales de la API. Su DAO de sesiones en una columna JSON
+  es provisional y sigue en `origin/josele`, fuera de `ivan`.
+- El fetch confirmó `origin/ivan` en `4177999`, `origin/guille-ia` en `2660dbf`
+  y `origin/josele` en `3133d5f`. La base de Guille se integró en `ivan` con
+  el merge `c77209c` e incorpora la comprobación de catálogo en `EjercicioService`
+  para crear y editar. El controlador de entrenamientos y su servicio esperan
+  registro y activación por Guille.
+- Iván confirmó las cuatro tablas relacionales y el JSON UTF-8 v1 de una sesión
+  por archivo. MySQL conserva propietario e IDs. Los archivos omiten los IDs
+  y el propietario. Cada importación validada crea una sesión nueva con copias.
+  Límite acordado de 1 MiB (1.048.576 bytes) por archivo. Su aplicación
+  al conectar las importaciones y descargas corresponde a Guille.
 
-## Contratos existentes que debes conservar
-Entrenador: Integer id; String nombre, email, passwordHash. Hash solo backend, recibido del servicio.
+## Entrega de archivos y entrenamientos del 11/12/2026
+
+- Implementados `EjercicioArchivoDAOImpl` y `EntrenamientoArchivoDAOImpl` con
+  Jackson 3, JSON UTF-8 y representaciones de intercambio sin identificadores.
+- `EjercicioDAO.guardarLote` inserta filas nuevas con relaciones en una sola
+  transacción. `EntrenamientoDAOImpl` completa el CRUD JDBC por propietario
+  con copias ordenadas y relaciones independientes de la biblioteca.
+- Preparadas la instalación completa y la actualización incremental, ambas
+  comprobadas en MySQL 8.0.46 temporal. La actualización conservó la tabla
+  provisional y su fila sintética. Iván ejecutará el DDL de trabajo.
+- Batería completa con Java Corretto 21.0.13 y `RUN_MYSQL_TESTS=true` sobre
+  `volleycoach_test`. Surefire registró **187 correctas de 187**, 0 fallidas,
+  0 errores y 0 omitidas. Incluye la reversión de lotes y sesiones y la
+  reimportación con propietario y claves independientes.
+- Firmas, SQL y pasos de integración en la [nota de entrega](entrega-ad-archivos-entrenamientos.md).
+
+## Batería completa ejecutada el 08/12/2026
+
+En `ivan`, sobre el commit `705c159d48a19af89ddd08e0f712013f1001d54e`,
+ejecutamos `clean test` con Java Corretto 21.0.13 y
+`RUN_MYSQL_TESTS=true`. Los 20 informes de Surefire registraron **121 pruebas
+totales, 121 correctas, 0 fallidas, 0 errores y 0 omitidas**.
+`MaterialMySqlTest` pasó 8 de 8 y `PersistenciaMySqlTest` pasó 7 de 7 en
+`volleycoach_test`, en una instancia MySQL 8.0.46 temporal y aislada.
+El comando y la preparación del esquema están en
+[Persistencia JDBC](persistencia-jdbc.md#batería-completa-ejecutada-el-08122026).
+El flujo completo de React queda fuera del alcance de esta ejecución.
+
+## Pruebas comunicadas por Guille con la integración del 06/12/2026
+
+Guille comunica **121 pruebas correctas, ninguna fallida ni omitida**, y
+comprobaciones de autenticación, CRUD de ejercicios y materiales con Postman y
+MySQL. Son resultados comunicados por Guille para aquella integración.
+
+## Historial de pruebas locales del 17/11/2026
+
+Comando desde `backend` con Java Corretto 21.0.13.
+
+~~~powershell
+$env:JAVA_HOME = 'C:\Users\Lenovo\.jdks\corretto-21.0.13'
+$env:MAVEN_USER_HOME = 'C:\Users\Lenovo\.m2'
+$env:MAVEN_ARGS = '--no-transfer-progress'
+.\mvnw.cmd '-Dmaven.repo.local=C:\Users\Lenovo\.m2\repository' clean test
+~~~
+
+BUILD SUCCESS (47,022 s): **121 contabilizadas: 106 correctas, 0 fallidas,
+0 errores y 15 omitidas**. Informes: backend/target/surefire-reports.
+Log local ignorado: backend/maven-material-test.log.
+
+- MaterialDAOTest: 8 correctas. Lista vacía, conservación del orden y nombres,
+  null, existente/inexistente, parámetro sin normalización, cierre de recursos,
+  errores de conexión, consulta y lectura parcial con causa conservada.
+- MaterialMySqlTest: 8 omitidas (orden, existente, inexistente, null, mayúsculas,
+  tildes, espacios y variante almacenada con tilde, mayúscula y espacio final).
+- PersistenciaMySqlTest: 7 omitidas (cuentas/email duplicado, reconstrucción,
+  actualización, aislamiento de propietario, rollback en alta/actualización y borrado).
+- Motivo: RUN_MYSQL_TESTS no activado y DB_URL, DB_USER y DB_PASSWORD ausentes
+  en el entorno. No se ha conectado a la base de trabajo.
+- Dos intentos iniciales se detuvieron antes de las pruebas: repositorio por
+  defecto C:\.m2\repository y permisos sobre los bloqueos de la caché del usuario.
+  Resuelto con repositorio explícito y acceso autorizado para ejecutar Maven.
+
+## Próximo paso y decisiones pendientes
+
+1. Iván aplica `04_entrenamientos_relacional.sql` sobre su esquema existente
+   tras las comprobaciones del [README de MySQL](../base-datos/README.md).
+2. Guille registra los DAO y el servicio, activa el controlador de
+   entrenamientos y conecta validaciones, persistencia y límites de archivo.
+3. Josele aporta la exportación y confirma el mapa de propietarios y los
+   ejemplos antes de cambiar su entorno. Las filas reales y el FigJam
+   externo quedan pendientes.
+
+## Contratos que se conservan
+
 EntrenadorDAO: buscarPorEmail(String), buscarPorId(int), guardar(Entrenador).
-EjercicioDAO: listarPorEntrenador(int), buscarPorId(int,int), guardar(int,Ejercicio), actualizar(int,Ejercicio), eliminar(int,int); el primer int es entrenadorId de sesión.
-Ejercicio y MaterialEjercicio ya existen; material es ArrayList<MaterialEjercicio> con nombre y cantidad; objetivos es ArrayList<String>; jugadoresMaximos Integer nullable. No añadir propietario como entrada del formulario.
-Lista vacía/null/false significan ausencia; fallos SQL lanzan excepción. Actualización idéntica es true. Guardar devuelve ID tras commit. Filtrar siempre por propietario y preservar transacciones.
+EjercicioDAO: listarPorEntrenador(int), buscarPorId(int,int), guardar(int,Ejercicio),
+actualizar(int,Ejercicio), eliminar(int,int), guardarLote(int,ArrayList<Ejercicio>).
+El servicio obtiene entrenadorId del usuario autenticado.
+Hash solo backend; normalización del email en servicios, nunca en DAO.
+Ejercicio y MaterialEjercicio ya existen; material es nombre+cantidad,
+objetivos es lista de códigos y jugadoresMaximos es Integer nullable.
+Errores SQL no se ocultan como ausencia. Actualización idéntica devuelve true;
+IDs tras commit; conservar transacciones y filtro por propietario.
+El catálogo contiene `balon`, `cono`, `red`, `aro` y `peto`. La persistencia
+de ejercicios y sesiones reutiliza esas claves.
 
-SQL: seis tablas entrenador, ejercicio, objetivo, ejercicio_objetivo, material y ejercicio_material; cantidades positivas, máximo NULL o >= mínimo, claves compuestas y CASCADE solo en relaciones del ejercicio. Esquema completo en 01_esquema.sql. No se necesitan más tablas para este encargo.
-Nombre/email: respetar límites del DTO actual (150/254); password_hash VARCHAR(255), nunca password en claro. El contrato de autenticación de Guille ya documenta mínimo 9 caracteres, mayúscula, minúscula, número y máximo 72 bytes UTF-8. PSP implementa esas reglas; AD no las duplica. No reintroducir mínimo 8 de documentación antigua.
-En la fase siguiente: equipos, roles por equipo, jugadores y sesiones con copias históricas. Antes de escribir SQL, acordar atributos; el formulario provisional no es contrato definitivo. Solo entrenadores tienen cuenta; biblioteca personal; ausencia de un tipo de ejercicio en una sesión solo avisa.
+## Referencias
 
-Referencias: persistencia-jdbc.md, siguiente-bloque-ad.md, contrato-autenticacion.md, contrato-ejercicios.md y https://www.figma.com/board/kljJXXvpaMVTxje9hcNGfC
+- [Siguiente bloque de AD](siguiente-bloque-ad.md)
+- [Persistencia JDBC](persistencia-jdbc.md)
+- [Scripts MySQL y rutas de instalación](../base-datos/README.md)
+- [Contrato de autenticación](contrato-autenticacion.md)
+- [Contrato de ejercicios](contrato-ejercicios.md)
+- [Contrato JSON de una sesión](contrato-archivo-entrenamiento.md)
+- [Diagrama E/R y modelo relacional](modelo-datos.md)

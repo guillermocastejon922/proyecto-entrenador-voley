@@ -1,16 +1,131 @@
+import AccionesSesion from "../componentes/AccionesSesion";
+import ResumenEjercicio from "../componentes/ResumenEjercicio";
+import CopiarEjercicio from "../componentes/CopiarEjercicio";
 import { useEffect, useRef, useState } from "react";
 import SelectorEjercicios from "../componentes/SelectorEjercicios";
-import { confirmarQuitarDeSesion } from "../servicios/alertas";
+import {
+    avisarExito,
+    confirmarQuitarDeSesion,
+    confirmarDescarte,
+} from "../servicios/alertas";
+import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 export default function DetalleEntrenamiento({
     entrenamiento,
     ejerciciosBiblioteca = [],
     onActualizar,
+    onGuardarSesion,
+    onEliminar, onCopia, estadoBiblioteca,
     onVolver,
+    onCambiosPendientes,
 }) {
     const tituloRef = useRef(null);
     const ejercicios = entrenamiento.ejercicios ?? [];
+    const [sustituirId, setSustituirId] = useState(null);
     const [mostrarSelector, setMostrarSelector] = useState(false);
+
+
+    const [editando, setEditando] = useState(false);
+
+    const [datosEdicion, setDatosEdicion] = useState({
+        titulo: entrenamiento.titulo,
+        fecha: entrenamiento.fecha,
+        objetivos: entrenamiento.objetivos,
+    });
+
+    const [errorEdicion, setErrorEdicion] = useState("");
+
+    const hayCambiosEdicion = editando && (
+        datosEdicion.titulo !== entrenamiento.titulo ||
+        datosEdicion.fecha !== entrenamiento.fecha ||
+        datosEdicion.objetivos !== entrenamiento.objetivos
+    );
+
+    useCambiosSinGuardar(hayCambiosEdicion, onCambiosPendientes);
+
+    const [guardando, setGuardando] = useState(false);
+    const [errorGuardado, setErrorGuardado] = useState("");
+    const cantidadValida = ejercicios.length >= 1 && ejercicios.length <= 20;
+
+    async function guardarEnServidor() {
+        if (guardando || editando || !cantidadValida || !entrenamiento.pendiente) return;
+        setGuardando(true);
+        setErrorGuardado("");
+        try {
+            await onGuardarSesion(entrenamiento);
+            avisarExito("Sesión guardada.");
+        } catch (error) {
+            const detalle = Object.values(error.errores ?? {}).join(" ");
+            setErrorGuardado(detalle || error.message || "No se pudo guardar la sesión.");
+        } finally {
+            setGuardando(false);
+        }
+    }
+
+    function iniciarEdicion() {
+        setDatosEdicion({
+            titulo: entrenamiento.titulo,
+            fecha: entrenamiento.fecha,
+            objetivos: entrenamiento.objetivos,
+        });
+
+        setErrorEdicion("");
+        setEditando(true);
+    }
+
+    function cambiarDato(evento) {
+        const { name, value } = evento.target;
+
+        setDatosEdicion((anterior) => ({
+            ...anterior,
+            [name]: value,
+        }));
+    }
+
+    function guardarDatos(evento) {
+        evento.preventDefault();
+
+        if (
+            !datosEdicion.titulo.trim() ||
+            !datosEdicion.fecha ||
+            !datosEdicion.objetivos.trim()
+        ) {
+            setErrorEdicion("Completa todos los campos.");
+            return;
+        }
+
+        onActualizar((actual) => ({
+            ...actual,
+            titulo: datosEdicion.titulo.trim(),
+            fecha: datosEdicion.fecha,
+            objetivos: datosEdicion.objetivos.trim(),
+        }));
+
+        setErrorEdicion("");
+        setEditando(false);
+    }
+
+    async function cancelarEdicion() {
+        if (hayCambiosEdicion) {
+            const confirmado = await confirmarDescarte();
+
+            if (!confirmado) return false;
+        }
+
+        setEditando(false);
+        setErrorEdicion("");
+        return true;
+    }
+
+    async function volverAlListado() {
+        if (editando) {
+            const permitido = await cancelarEdicion();
+            if (!permitido) return;
+        }
+
+        onVolver();
+    }
+
 
     const duracionTotal = ejercicios.reduce(
         (total, ejercicio) =>
@@ -22,6 +137,11 @@ export default function DetalleEntrenamiento({
         tituloRef.current?.focus();
     }, [entrenamiento.id]);
 
+    function cerrarSelector() {
+        setMostrarSelector(false);
+        setSustituirId(null);
+    }
+
     function anadirEjercicio(ejercicio) {
         const copia = {
             ...structuredClone(ejercicio),
@@ -31,8 +151,14 @@ export default function DetalleEntrenamiento({
 
         onActualizar((actual) => ({
             ...actual,
-            ejercicios: [...actual.ejercicios, copia],
+            ejercicios: sustituirId
+                ? actual.ejercicios.map(e => e.id === sustituirId ? copia : e)
+                : [...actual.ejercicios, copia],
         }));
+        if (sustituirId) {
+            cerrarSelector();
+            requestAnimationFrame(() => document.getElementById("minutos-" + copia.id)?.focus());
+        }
     }
 
     function moverEjercicio(id, desplazamiento) {
@@ -66,6 +192,7 @@ export default function DetalleEntrenamiento({
         const confirmado = await confirmarQuitarDeSesion(ejercicio.titulo);
 
         if (!confirmado) return;
+        if (sustituirId === ejercicio.id) cerrarSelector();
 
         onActualizar((actual) => ({
             ...actual,
@@ -76,12 +203,12 @@ export default function DetalleEntrenamiento({
     }
 
     return (
-        <div className="entrenamiento-detalle">
+        <div className="entrenamiento-detalle" inert={guardando} aria-busy={guardando}>
             <div>
                 <button
                     type="button"
                     className="bv-boton secundario"
-                    onClick={onVolver}
+                    onClick={volverAlListado}
                 >
                     Volver a entrenamientos
                 </button>
@@ -102,11 +229,95 @@ export default function DetalleEntrenamiento({
                     <span>{ejercicios.length} ejercicios</span>
                     <span>{duracionTotal} min</span>
                 </div>
+                <button
+                    type="button"
+                    className="bv-boton secundario mt-3"
+                    onClick={iniciarEdicion}
+                    disabled={editando}
+                >
+                    Editar datos
+                </button>
             </header>
 
-            <p className="bv-aviso">
-                <strong>Borrador de prueba.</strong> Se perderá al recargar la página.
-            </p>
+            {editando && (
+                <form
+                    className="bv-panel bv-formulario"
+                    onSubmit={guardarDatos}
+                >
+                    <h2 className="mb-4">Editar entrenamiento</h2>
+
+                    {errorEdicion && (
+                        <p className="bv-error" role="alert">
+                            {errorEdicion}
+                        </p>
+                    )}
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-titulo">
+                            Nombre del entrenamiento
+                        </label>
+
+                        <input
+                            id="editar-sesion-titulo"
+                            name="titulo" maxLength={200}
+                            type="text"
+                            value={datosEdicion.titulo}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-fecha">
+                            Fecha
+                        </label>
+
+                        <input
+                            id="editar-sesion-fecha"
+                            name="fecha"
+                            type="date"
+                            value={datosEdicion.fecha}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-campo">
+                        <label htmlFor="editar-sesion-objetivos">
+                            Objetivos de la sesión
+                        </label>
+
+                        <textarea
+                            id="editar-sesion-objetivos"
+                            name="objetivos" maxLength={2000}
+                            rows={4}
+                            value={datosEdicion.objetivos}
+                            onChange={cambiarDato}
+                            required
+                        />
+                    </div>
+
+                    <div className="bv-acciones">
+                        <button type="submit" className="bv-boton">
+                            Aplicar cambios
+                        </button>
+
+                        <button
+                            type="button"
+                            className="bv-boton secundario"
+                            onClick={cancelarEdicion}
+                        >
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            )}
+
+            <div className="bv-aviso">
+                <AccionesSesion sesion={entrenamiento} editando={editando}
+                    guardando={guardando} onGuardar={guardarEnServidor} onEliminar={onEliminar} />
+                {errorGuardado && <p className="bv-error mt-2" role="alert">{errorGuardado}</p>}
+            </div>
 
             <section
                 className="bv-panel"
@@ -125,7 +336,7 @@ export default function DetalleEntrenamiento({
                         Ejercicios del entrenamiento
                     </h2>
 
-                    {!mostrarSelector && (
+                    {!mostrarSelector && !estadoBiblioteca && ejercicios.length < 20 && (
                         <button
                             type="button"
                             className="bv-boton"
@@ -136,12 +347,15 @@ export default function DetalleEntrenamiento({
                     )}
                 </div>
 
+                {estadoBiblioteca && <p role="status">{estadoBiblioteca}</p>}
+                {ejercicios.length >= 20 && <p className="bv-secundario">Límite de 20 ejercicios. Puedes sustituir o quitar uno.</p>}
                 {mostrarSelector && (
                     <div className="mb-4">
-                        <SelectorEjercicios
+                        <SelectorEjercicios key={sustituirId ?? "alta"}
                             ejercicios={ejerciciosBiblioteca}
                             onAnadir={anadirEjercicio}
-                            onCerrar={() => setMostrarSelector(false)}
+                            sustituyendo={ejercicios.find(e => e.id === sustituirId)?.titulo}
+                            onCerrar={cerrarSelector}
                         />
                     </div>
                 )}
@@ -174,6 +388,7 @@ export default function DetalleEntrenamiento({
                                         </span>
                                     </div>
 
+                                    <ResumenEjercicio ejercicio={ejercicio} />
                                     <p className="entrenamiento-texto mt-3 mb-0">
                                         {ejercicio.descripcion || "Sin descripción."}
                                     </p>
@@ -196,13 +411,15 @@ export default function DetalleEntrenamiento({
                                                     if (
                                                         campo.value.trim() === "" ||
                                                         !Number.isSafeInteger(minutos) ||
-                                                        minutos <= 0
+                                                        minutos <= 0 || minutos > 2147483647
                                                     ) {
                                                         campo.value = String(ejercicio.duracionMinutos);
                                                         return;
                                                     }
 
-                                                    cambiarDuracion(ejercicio.id, minutos);
+                                                    if (minutos !== ejercicio.duracionMinutos) {
+                                                        cambiarDuracion(ejercicio.id, minutos);
+                                                    }
                                                 }}
                                                 onKeyDown={(evento) => {
                                                     if (evento.key === "Enter") {
@@ -223,6 +440,14 @@ export default function DetalleEntrenamiento({
                                         </div>
 
                                         <div className="bv-acciones">
+                                            {!estadoBiblioteca && <>
+                                                <CopiarEjercicio ejercicio={ejercicio} biblioteca={ejerciciosBiblioteca} onCopia={onCopia} />
+                                                <button type="button" className="bv-boton secundario"
+                                                    onClick={() => {
+                                                        setSustituirId(ejercicio.id);
+                                                        setMostrarSelector(true);
+                                                    }}>Sustituir</button>
+                                            </>}
                                             <button
                                                 type="button"
                                                 className="bv-boton secundario"

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { avisarExito } from "../servicios/alertas";
 import { tipos, etiqueta } from "../datos/catalogos";
 
 function normalizar(texto) {
@@ -11,10 +12,55 @@ function normalizar(texto) {
 export default function SelectorEjercicios({
     ejercicios = [],
     onAnadir,
+    sustituyendo,
     onCerrar,
 }) {
     const [busqueda, setBusqueda] = useState("");
-    const [aviso, setAviso] = useState("");
+    const [bloqueados, setBloqueados] = useState([]);
+    const temporizadores = useRef(new Map());
+
+    // Limpiar los temporizadores al cerrar el selector.
+    useEffect(() => {
+        const activos = temporizadores.current;
+
+        return () => {
+            activos.forEach((temporizador) => {
+                clearTimeout(temporizador);
+            });
+
+            activos.clear();
+        };
+    }, []);
+
+    function anadirEjercicio(ejercicio) {
+        const id = ejercicio.id;
+
+        // Evitar pulsaciones repetidas.
+        if (temporizadores.current.has(id)) return;
+        if (sustituyendo) {
+            onAnadir(ejercicio);
+            avisarExito("Ejercicio sustituido en la sesión.");
+            return;
+        }
+
+        onAnadir(ejercicio);
+
+        // Desactivar únicamente este ejercicio.
+        setBloqueados((anteriores) => [...anteriores, id]);
+
+        // Reactivar el botón después de 5 segundos.
+        const temporizador = setTimeout(() => {
+            setBloqueados((anteriores) =>
+                anteriores.filter((elemento) => elemento !== id)
+            );
+
+            temporizadores.current.delete(id);
+        }, 5000);
+
+        temporizadores.current.set(id, temporizador);
+
+        avisarExito("Ejercicio añadido a la sesión.");
+    }
 
     const visibles = ejercicios.filter((ejercicio) =>
         normalizar(`${ejercicio.titulo} ${ejercicio.descripcion}`)
@@ -28,7 +74,7 @@ export default function SelectorEjercicios({
         >
             <div className="bv-fila">
                 <h2 id="titulo-selector-ejercicios">
-                    Añadir desde la biblioteca
+                    {sustituyendo ? `Sustituir «${sustituyendo}»` : "Añadir desde la biblioteca"}
                 </h2>
 
                 <button
@@ -56,7 +102,7 @@ export default function SelectorEjercicios({
             </div>
 
             <p className="bv-secundario" role="status">
-                {aviso || `${visibles.length} ejercicios disponibles`}
+                {visibles.length} ejercicios disponibles
             </p>
 
             {visibles.length === 0 ? (
@@ -87,17 +133,20 @@ export default function SelectorEjercicios({
                                             : `${ejercicio.jugadoresMinimos}–${ejercicio.jugadoresMaximos} jugadores`}
                                 </p>
                             </div>
-
                             <button
                                 type="button"
-                                className="bv-boton"
-                                aria-label={`Añadir ${ejercicio.titulo}`}
-                                onClick={() => {
-                                    onAnadir(ejercicio);
-                                    setAviso(`Añadido: ${ejercicio.titulo}.`);
-                                }}
+                                className="bv-boton sesion-boton-anadir"
+                                disabled={bloqueados.includes(ejercicio.id)}
+                                aria-label={
+                                    bloqueados.includes(ejercicio.id)
+                                        ? `${ejercicio.titulo} añadido`
+                                        : `${sustituyendo ? "Usar" : "Añadir"} ${ejercicio.titulo}`
+                                }
+                                onClick={() => anadirEjercicio(ejercicio)}
                             >
-                                Añadir
+                                {bloqueados.includes(ejercicio.id)
+                                    ? "Añadido ✓"
+                                    : sustituyendo ? "Usar este" : "Añadir"}
                             </button>
                         </li>
                     ))}

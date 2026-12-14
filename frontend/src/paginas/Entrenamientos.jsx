@@ -1,22 +1,22 @@
+import ImportarSesion from "../componentes/ImportarSesion";
 import { useState } from "react";
 import FormularioEntrenamiento from "../componentes/FormularioEntrenamiento";
-import BotonTema from "../componentes/BotonTema";
 import DetalleEntrenamiento from "./DetalleEntrenamiento";
 import "./BibliotecaEjercicios.css";
 import "./Entrenamientos.css";
 import SelectorCreacionEntrenamiento from "../componentes/SelectorCreacionEntrenamiento";
-import Marca from "../componentes/Marca";
 
 export default function Entrenamientos({
     tema,
     entrenamientos = [],
-    onCrearEntrenamiento,
-    onCambiarTema,
-    onAbrirBiblioteca,
-    onVolver,
+    onCrearEntrenamiento, onImportarSesion,
+    onGuardarSesion,
+    onEliminar, onCopia, estadoBiblioteca,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
+    onCambiosPendientes,
 }) {
+    const [propuestaIA, setPropuestaIA] = useState(null);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
     const [entrenamientoId, setEntrenamientoId] = useState(null);
@@ -33,62 +33,60 @@ export default function Entrenamientos({
         );
     }
 
+
+    function duplicarEntrenamiento(entrenamiento) {
+        // Crear una copia independiente del entrenamiento.
+        const copia = structuredClone(entrenamiento);
+
+        // Asignar un identificador nuevo.
+        copia.id = crypto.randomUUID();
+        copia.titulo = `${entrenamiento.titulo.slice(0, 192)} (copia)`;
+
+        // Cada ejercicio también tendrá un ID independiente.
+        copia.ejercicios = (entrenamiento.ejercicios ?? []).map(
+            (ejercicio) => ({
+                ...structuredClone(ejercicio),
+                id: crypto.randomUUID(),
+            })
+        );
+
+        // Añadir el entrenamiento copiado al listado.
+        onCrearEntrenamiento(copia);
+
+        // Abrir directamente el detalle de la copia.
+        setEntrenamientoId(copia.id);
+    }
+
+
     return (
-        <div className="biblioteca entrenamientos" data-tema={tema}>
-            <header className="bv-cabecera">
-                <Marca tema={tema} className="bv-marca" />
-
-                <nav className="bv-acciones" aria-label="Navegación principal">
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onAbrirBiblioteca}
-                    >
-                        Biblioteca
-                    </button>
-
-                    <button
-                        type="button"
-                        className="bv-boton"
-                        aria-current="page"
-                        onClick={() => {
-                            setEntrenamientoId(null);
-                            setMostrarOpciones(false);
-                        }}
-                    >
-                        Entrenamientos
-                    </button>
-                </nav>
-
-                <div className="bv-acciones">
-                    <BotonTema
-                        tema={tema}
-                        onCambiarTema={onCambiarTema}
-                    />
-
-                    <button
-                        type="button"
-                        className="bv-boton secundario"
-                        onClick={onVolver}
-                    >
-                        Volver al acceso
-                    </button>
-                </div>
-            </header>
-
+        <div className="vc-pagina entrenamientos" data-tema={tema}>
             <main className="bv-contenido">
                 {seleccionado ? (
                     <DetalleEntrenamiento
                         entrenamiento={seleccionado}
+                        onEliminar={(id) => {
+                            onEliminar(id);
+                            setEntrenamientoId(null);
+                        }}
+                        estadoBiblioteca={estadoBiblioteca}
+                        onCopia={onCopia}
+                        onGuardarSesion={onGuardarSesion}
                         ejerciciosBiblioteca={ejerciciosBiblioteca}
                         onActualizar={(actualizar) =>
                             onActualizarEntrenamiento(seleccionado.id, actualizar)
                         }
                         onVolver={() => setEntrenamientoId(null)}
+                        onCambiosPendientes={onCambiosPendientes}
                     />
                 ) : mostrarOpciones ? (
                     <SelectorCreacionEntrenamiento
+                        onPropuestaGenerada={(propuesta) => {
+                            setPropuestaIA(propuesta);
+                            setMostrarOpciones(false);
+                            setMostrarFormulario(true);
+                        }}
                         onCrearManual={() => {
+                            setPropuestaIA(null);
                             setMostrarOpciones(false);
                             setMostrarFormulario(true);
                         }}
@@ -120,10 +118,15 @@ export default function Entrenamientos({
                             )}
                         </header>
 
-                        <p className="bv-aviso">
-                            <strong>Borradores de prueba.</strong> Se conservan al cambiar
-                            de pantalla, pero se pierden al recargar.
-                        </p>
+                        {!mostrarFormulario && !mostrarOpciones && (
+                            <ImportarSesion onImportar={sesion => {
+                                onImportarSesion(sesion);
+                                setEntrenamientoId(sesion.id);
+                            }} />
+                        )}
+                        {entrenamientos.some(s => s.pendiente) && (
+                            <p className="bv-aviso">Hay cambios sin guardar. Abre la sesión y pulsa «Guardar sesión» antes de salir.</p>
+                        )}
 
                         {mostrarFormulario ? (
                             <section
@@ -131,11 +134,18 @@ export default function Entrenamientos({
                                 aria-labelledby="titulo-formulario-entrenamiento"
                             >
                                 <FormularioEntrenamiento
+                                    propuesta={propuestaIA}
                                     onGuardar={(nuevo) => {
                                         onCrearEntrenamiento(nuevo);
+                                        setEntrenamientoId(nuevo.id);
+                                        setPropuestaIA(null);
                                         setMostrarFormulario(false);
                                     }}
-                                    onCancelar={() => setMostrarFormulario(false)}
+                                    onCancelar={() => {
+                                        setPropuestaIA(null);
+                                        setMostrarFormulario(false);
+                                    }}
+                                    onCambiosPendientes={onCambiosPendientes}
                                 />
                             </section>
                         ) : entrenamientos.length === 0 ? (
@@ -154,7 +164,10 @@ export default function Entrenamientos({
                                         key={entrenamiento.id}
                                     >
                                         <div className="bv-etiquetas">
-                                            <span className="bv-tipo">Borrador de prueba</span>
+                                            <span className="bv-tipo" data-pendiente={entrenamiento.pendiente}>
+                                                {!entrenamiento.idServidor ? "Borrador"
+                                                    : entrenamiento.pendiente ? "Cambios pendientes" : "Guardada"}
+                                            </span>
                                         </div>
 
                                         <h2>{entrenamiento.titulo}</h2>
@@ -163,7 +176,8 @@ export default function Entrenamientos({
                                             className="bv-secundario"
                                             dateTime={entrenamiento.fecha}
                                         >
-                                            {entrenamiento.fecha.split("-").reverse().join("/")}
+                                            {new Intl.DateTimeFormat("es-ES", { dateStyle: "long" })
+                                                .format(new Date(entrenamiento.fecha + "T12:00:00"))}
                                         </time>
 
                                         <p className="entrenamiento-resumen">
@@ -180,6 +194,15 @@ export default function Entrenamientos({
                                                     {calcularDuracion(entrenamiento.ejercicios)} min
                                                 </span>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                className="bv-boton secundario"
+                                                onClick={() => duplicarEntrenamiento(entrenamiento)}
+                                                aria-label={`Duplicar entrenamiento: ${entrenamiento.titulo}`}
+                                            >
+                                                Duplicar
+                                            </button>
 
                                             <button
                                                 type="button"

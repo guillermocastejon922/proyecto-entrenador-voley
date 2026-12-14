@@ -1,6 +1,6 @@
 # VolleyCoach · Contrato de creación de ejercicios
 
-**Versión revisada: 11/11/2026**
+**Versión revisada el 08/12/2026**
 
 Este documento define los datos que React enviará a Spring Boot cuando un entrenador cree un ejercicio, las reglas de validación y las respuestas del backend.
 
@@ -33,7 +33,7 @@ Su objetivo es mantener un contrato común entre Guille (Spring Boot), Iván (My
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -64,7 +64,7 @@ Si se guarda correctamente, Spring devuelve `HTTP 201 Created` junto con el ejer
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -134,7 +134,7 @@ Por ejemplo:
       "cantidad": 3
     },
     {
-      "nombre": "balón",
+      "nombre": "balon",
       "cantidad": 4
     }
   ]
@@ -145,7 +145,8 @@ Por ejemplo:
 
 1. El usuario seleccionará materiales de la lista disponible.
 2. No podrá introducir un nombre arbitrario.
-3. El backend comprobará que cada nombre pertenece al catálogo autorizado.
+3. El backend debe comprobar la pertenencia exacta al catálogo. La validación
+   en `EjercicioService` queda pendiente de Guille.
 4. No se permitirá repetir el mismo material dentro de un ejercicio.
 5. Si no necesita material, se enviará `"material": []`.
 6. Las cantidades serán enteros positivos.
@@ -153,9 +154,14 @@ Por ejemplo:
 
 Esto evitará registrar diferentes variantes para un único concepto, como «bola», «pelota» y «balón».
 
-**Pendiente de cerrar:** la lista completa y exacta de nombres autorizados. Los nombres del ejemplo ilustran el formato, pero todavía no constituyen el catálogo definitivo.
+Guille y Josele aprobaron el catálogo el 08/12/2026. Los valores exactos
+enviados en JSON son `balon`, `cono`, `red`, `aro` y `peto`. Las etiquetas
+visuales pueden llevar tilde, como «Balón». La carga en la base `volleycoach`
+del usuario se verificó el 08/12/2026 según la
+[captura documentada](persistencia-jdbc.md#carga-de-materiales-en-mysql).
 
-Se mantiene provisionalmente el formato `nombre` + `cantidad` ya acordado con React. Cualquier cambio a identificadores numéricos deberá coordinarse con Iván y Josele.
+El formato acordado y confirmado con React es `nombre` + `cantidad`.
+Cualquier cambio a identificadores numéricos deberá coordinarse con Iván y Josele.
 
 ## 5. Tipos de ejercicios
 
@@ -213,22 +219,35 @@ No se devolverán contraseñas, datos internos de conexión ni trazas de errores
 
 **Josele — React**
 
-Implementará el formulario, los selectores de objetivos y materiales, los mensajes de validación y las peticiones HTTP.
+Mantiene el formulario, los selectores, los mensajes de validación y las
+peticiones HTTP. Le corresponde conectar la biblioteca y el selector al
+catálogo de la API.
 
 **Guille — Spring Boot**
 
-Validará los datos recibidos, comprobará la identidad del entrenador, aplicará las reglas de negocio y devolverá respuestas HTTP coherentes.
+Mantiene las validaciones HTTP y de negocio, la identidad del entrenador y
+las respuestas de la API. Tiene pendiente la validación exacta de materiales.
 
 **Iván — MySQL y DAO**
 
-Implementará la persistencia de ejercicios, objetivos y materiales siguiendo el contrato acordado, mediante JDBC y DAO.
+Mantiene la persistencia JDBC de ejercicios, objetivos y materiales y los DAO.
 
 Los tres utilizarán los mismos nombres de campos y estructuras JSON.
 
 ## 8. Estado de implementación
 
-Este documento define el comportamiento esperado, pero no implica que todos los endpoints y validaciones estén ya implementados.
-
-Actualmente se ha preparado el modelo de ejercicios y se han realizado pruebas iniciales de intercambio JSON con Spring Boot.
-
-Queda pendiente completar las validaciones, conectar el servicio
+- `EjercicioController` implementa el CRUD de `/api/ejercicios`. El listado
+  y la consulta devuelven los ejercicios del entrenador autenticado. La
+  creación devuelve `201` y la edición y el borrado devuelven `204` cuando
+  tienen éxito. La consulta individual, la edición y el borrado devuelven
+  `404` para ejercicios inexistentes o ajenos.
+- La creación y la edición aplican `@Valid` y llaman a
+  `EjercicioService.validarReglas`. Esta validación comprueba el máximo de
+  jugadores respecto al mínimo y detecta objetivos y materiales repetidos.
+  Para detectar materiales repetidos, compara nombres sin espacios
+  exteriores y en minúsculas. La pertenencia exacta sigue pendiente de
+  Guille porque el servicio aún no consulta `MaterialService.existe`.
+- `EjercicioDAOImpl` guarda y actualiza el ejercicio, sus objetivos y sus
+  materiales en una transacción JDBC y filtra por entrenador.
+- `GET /api/materiales` está implementado. El filtro de la biblioteca y el
+  selector del formulario aún toman sus opciones del catálogo local de React.

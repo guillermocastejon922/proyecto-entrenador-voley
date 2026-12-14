@@ -1,7 +1,50 @@
+import { useEffect, useRef, useState } from "react";
+import { generarEntrenamientoIA } from "../servicios/entrenamientos";
+
 export default function SelectorCreacionEntrenamiento({
     onCrearManual,
     onVolver,
+    onPropuestaGenerada,
 }) {
+    const [indicaciones, setIndicaciones] = useState("");
+    const [generando, setGenerando] = useState(false);
+    const [errorIA, setErrorIA] = useState("");
+    const peticionActual = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            peticionActual.current = null;
+        };
+    }, []);
+
+    async function generar(evento) {
+        evento.preventDefault();
+
+        const texto = indicaciones.trim();
+        if (!texto || peticionActual.current) return;
+
+        const peticion = Symbol();
+        peticionActual.current = peticion;
+        setGenerando(true);
+        setErrorIA("");
+
+        try {
+            const propuesta = await generarEntrenamientoIA(texto);
+            if (peticionActual.current !== peticion) return;
+
+            onPropuestaGenerada({ ...propuesta, indicaciones: texto });
+        } catch (error) {
+            if (peticionActual.current === peticion) {
+                setErrorIA(error.message || "No se pudo generar el entrenamiento.");
+            }
+        } finally {
+            if (peticionActual.current === peticion) {
+                peticionActual.current = null;
+                setGenerando(false);
+            }
+        }
+    }
+
     return (
         <section className="sesion-selector">
             <div>
@@ -47,38 +90,30 @@ export default function SelectorCreacionEntrenamiento({
                 </article>
 
                 <article className="bv-panel sesion-opcion">
-                    <div className="sesion-opcion-titulo">
-                        <h2>Crear con IA</h2>
-
-                        <span className="bv-tipo">Próximamente</span>
-                    </div>
-
-                    <p className="bv-secundario">
-                        El agente preparará una propuesta según tu equipo y tus
-                        objetivos.
-                    </p>
-
-                    <ul>
-                        <li>Indica el tiempo y los jugadores.</li>
-                        <li>Define el nivel y los materiales.</li>
-                        <li>Revisa y modifica la propuesta.</li>
-                    </ul>
-
-                    <button
-                        type="button"
-                        className="bv-boton"
-                        disabled
-                        aria-describedby="sesion-ia-disponibilidad"
-                    >
-                        Crear con IA
-                    </button>
-
-                    <p
-                        id="sesion-ia-disponibilidad"
-                        className="bv-secundario sesion-opcion-nota"
-                    >
-                        Disponible cuando conectemos el agente.
-                    </p>
+                    <h2>Crear con IA</h2>
+                    <form onSubmit={generar}>
+                        <div className="bv-campo">
+                            <label htmlFor="sesion-ia">¿Qué quieres trabajar?</label>
+                            <textarea
+                                id="sesion-ia"
+                                rows={4}
+                                maxLength={2000}
+                                required
+                                disabled={generando}
+                                value={indicaciones}
+                                onChange={(evento) => setIndicaciones(evento.target.value)}
+                                placeholder="70 minutos, 12 juveniles, recepción y ataque en K1. Una pista y seis balones."
+                            />
+                        </div>
+                        {errorIA && <p className="bv-error" role="alert">{errorIA}</p>}
+                        <button
+                            type="submit"
+                            className="bv-boton"
+                            disabled={generando || !indicaciones.trim()}
+                        >
+                            {generando ? "Generando sesión…" : "Generar entrenamiento"}
+                        </button>
+                    </form>
                 </article>
             </div>
 

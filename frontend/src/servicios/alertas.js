@@ -3,9 +3,13 @@ import "sweetalert2/dist/sweetalert2.min.css";
 import "../estilos/alertas.css";
 
 function configurarAlerta() {
-    const pantalla = document.querySelector(".biblioteca, .acceso");
+    const pantalla = document.querySelector(
+        ".biblioteca, .acceso, .entrenamientos"
+    );
     const estilos = getComputedStyle(pantalla ?? document.documentElement);
-    const prefijo = pantalla?.classList.contains("biblioteca") ? "--bv-" : "--";
+    const prefijo = pantalla?.matches(".biblioteca, .entrenamientos")
+        ? "--bv-"
+        : "--";
 
     function color(nombre, alternativa) {
         return estilos.getPropertyValue(prefijo + nombre).trim() || alternativa;

@@ -3,7 +3,7 @@ import { obtenerCsrf } from "./autenticacion";
 const RUTA = "/api/ejercicios";
 
 // Función común para comunicarnos con la API.
-async function peticion(ruta = "", opciones = {}, necesitaCsrf = false) {
+export async function peticion(ruta = "", opciones = {}, necesitaCsrf = false, rutaBase = RUTA) {
     const cabeceras = { ...opciones.headers };
 
     // Las operaciones que modifican datos necesitan CSRF.
@@ -15,7 +15,7 @@ async function peticion(ruta = "", opciones = {}, necesitaCsrf = false) {
     let respuesta;
 
     try {
-        respuesta = await fetch(`${RUTA}${ruta}`, {
+        respuesta = await fetch(`${rutaBase}${ruta}`, {
             ...opciones,
             headers: cabeceras,
             credentials: "include",
@@ -104,5 +104,18 @@ export async function eliminarEjercicio(id) {
             method: "DELETE",
         },
         true
+    );
+}
+
+export function generarEjercicioIA(indicaciones) {
+    return peticion(
+        "/ejercicios",
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ indicaciones: indicaciones.trim() }),
+        },
+        true,
+        "/api/ia"
     );
 }

@@ -9,10 +9,12 @@ export default function Entrenamientos({
     tema,
     entrenamientos = [],
     onCrearEntrenamiento,
+    onGuardarSesion,
     ejerciciosBiblioteca,
     onActualizarEntrenamiento,
     onCambiosPendientes,
 }) {
+    const [propuestaIA, setPropuestaIA] = useState(null);
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarOpciones, setMostrarOpciones] = useState(false);
     const [entrenamientoId, setEntrenamientoId] = useState(null);
@@ -60,6 +62,7 @@ export default function Entrenamientos({
                 {seleccionado ? (
                     <DetalleEntrenamiento
                         entrenamiento={seleccionado}
+                        onGuardarSesion={onGuardarSesion}
                         ejerciciosBiblioteca={ejerciciosBiblioteca}
                         onActualizar={(actualizar) =>
                             onActualizarEntrenamiento(seleccionado.id, actualizar)
@@ -69,7 +72,13 @@ export default function Entrenamientos({
                     />
                 ) : mostrarOpciones ? (
                     <SelectorCreacionEntrenamiento
+                        onPropuestaGenerada={(propuesta) => {
+                            setPropuestaIA(propuesta);
+                            setMostrarOpciones(false);
+                            setMostrarFormulario(true);
+                        }}
                         onCrearManual={() => {
+                            setPropuestaIA(null);
                             setMostrarOpciones(false);
                             setMostrarFormulario(true);
                         }}
@@ -102,8 +111,8 @@ export default function Entrenamientos({
                         </header>
 
                         <p className="bv-aviso">
-                            <strong>Borradores de prueba.</strong> Se conservan al cambiar
-                            de pantalla, pero se pierden al recargar.
+                            Pulsa «Guardar sesión» en el detalle para conservar los cambios
+                            al recargar o cerrar sesión.
                         </p>
 
                         {mostrarFormulario ? (
@@ -112,11 +121,17 @@ export default function Entrenamientos({
                                 aria-labelledby="titulo-formulario-entrenamiento"
                             >
                                 <FormularioEntrenamiento
+                                    propuesta={propuestaIA}
                                     onGuardar={(nuevo) => {
                                         onCrearEntrenamiento(nuevo);
+                                        if (propuestaIA) setEntrenamientoId(nuevo.id);
+                                        setPropuestaIA(null);
                                         setMostrarFormulario(false);
                                     }}
-                                    onCancelar={() => setMostrarFormulario(false)}
+                                    onCancelar={() => {
+                                        setPropuestaIA(null);
+                                        setMostrarFormulario(false);
+                                    }}
                                     onCambiosPendientes={onCambiosPendientes}
                                 />
                             </section>
@@ -136,7 +151,10 @@ export default function Entrenamientos({
                                         key={entrenamiento.id}
                                     >
                                         <div className="bv-etiquetas">
-                                            <span className="bv-tipo">Borrador de prueba</span>
+                                            <span className="bv-tipo">
+                                                {!entrenamiento.idServidor ? "Borrador"
+                                                    : entrenamiento.pendiente ? "Cambios pendientes" : "Guardada"}
+                                            </span>
                                         </div>
 
                                         <h2>{entrenamiento.titulo}</h2>

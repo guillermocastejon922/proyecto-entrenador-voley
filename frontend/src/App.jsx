@@ -1,9 +1,10 @@
+import { listarSesiones, guardarSesion } from "./servicios/entrenamientos";
 
 import { useEffect, useRef, useState } from "react";
 import Acceso from "./paginas/Acceso";
 import BibliotecaEjercicios from "./paginas/BibliotecaEjercicios";
 import Entrenamientos from "./paginas/Entrenamientos";
-import { ejerciciosPrueba } from "./datos/ejerciciosPrueba";
+import { listarEjercicios } from "./servicios/ejercicios";
 import { confirmarDescarte } from "./servicios/alertas";
 import {
   obtenerCsrf,
@@ -38,12 +39,61 @@ export default function App() {
     useState(false);
 
   const confirmandoSalida = useRef(false);
-
   const [entrenamientos, setEntrenamientos] = useState([]);
+  const [ejercicios, setEjercicios] = useState([]);
+  const [cargandoEjercicios, setCargandoEjercicios] = useState(true);
+  const [errorEjercicios, setErrorEjercicios] = useState("");
+  const [intentoEjercicios, setIntentoEjercicios] = useState(0);
 
-  const [ejercicios, setEjercicios] = useState(() =>
-    structuredClone(ejerciciosPrueba)
-  );
+  const [cargandoSesiones, setCargandoSesiones] = useState(true);
+  const [errorSesiones, setErrorSesiones] = useState("");
+  const [intentoSesiones, setIntentoSesiones] = useState(0);
+  const guardandoSesion = useRef(false);
+
+  useEffect(() => {
+    if (!entrenador) return;
+    let activo = true;
+    setCargandoSesiones(true);
+    setErrorSesiones("");
+    listarSesiones()
+      .then((lista) => {
+        if (activo) setEntrenamientos(lista);
+      })
+      .catch((error) => {
+        if (activo) setErrorSesiones(error.message);
+      })
+      .finally(() => {
+        if (activo) setCargandoSesiones(false);
+      });
+    return () => { activo = false; };
+  }, [entrenador, intentoSesiones]);
+
+  const hayBorradores = entrenamientos.some((s) => s.pendiente);
+
+  useEffect(() => {
+    if (!hayBorradores) return;
+    function advertir(evento) {
+      evento.preventDefault();
+      evento.returnValue = "";
+    }
+    window.addEventListener("beforeunload", advertir);
+    return () => window.removeEventListener("beforeunload", advertir);
+  }, [hayBorradores]);
+
+  async function persistirSesion(sesion) {
+    if (guardandoSesion.current) return;
+    guardandoSesion.current = true;
+    try {
+      const idServidor = await guardarSesion(sesion);
+      setEntrenamientos((lista) => lista.map((actual) =>
+        actual.id === sesion.id
+          ? { ...actual, idServidor, pendiente: actual !== sesion }
+          : actual
+      ));
+    } finally {
+      guardandoSesion.current = false;
+    }
+  }
 
   // Comprobar la sesión al abrir la aplicación.
   useEffect(() => {
@@ -78,6 +128,39 @@ export default function App() {
     };
   }, [intento]);
 
+  useEffect(() => {
+    if (!entrenador) return;
+
+    let activo = true;
+
+    async function cargarEjercicios() {
+      setCargandoEjercicios(true);
+      setErrorEjercicios("");
+
+      try {
+        const biblioteca = await listarEjercicios();
+
+        if (activo) {
+          setEjercicios(biblioteca);
+        }
+      } catch (error) {
+        if (activo) {
+          setErrorEjercicios(error.message);
+        }
+      } finally {
+        if (activo) {
+          setCargandoEjercicios(false);
+        }
+      }
+    }
+
+    cargarEjercicios();
+
+    return () => {
+      activo = false;
+    };
+  }, [entrenador, intentoEjercicios]);
+
   // Cambiar entre tema claro y oscuro.
   function cambiarTema() {
     const nuevoTema = tema === "claro" ? "oscuro" : "claro";
@@ -92,12 +175,12 @@ export default function App() {
   }
 
   // Confirmar antes de abandonar formularios modificados.
-  async function permitirSalida() {
-    if (confirmandoSalida.current || saliendo) {
+  async function permitirSalida(cerrarCuenta = false) {
+    if (confirmandoSalida.current || saliendo || guardandoSesion.current) {
       return false;
     }
 
-    if (!hayCambiosPendientes) {
+    if (!hayCambiosPendientes && !(cerrarCuenta && hayBorradores)) {
       return true;
     }
 
@@ -149,7 +232,7 @@ export default function App() {
       return;
     }
 
-    const permitido = await permitirSalida();
+    const permitido = await permitirSalida(true);
 
     if (!permitido) {
       return;
@@ -163,7 +246,10 @@ export default function App() {
 
       setEntrenador(null);
       setEntrenamientos([]);
-      setEjercicios(structuredClone(ejerciciosPrueba));
+      setCargandoSesiones(true);
+      setEjercicios([]);
+      setErrorEjercicios("");
+      setCargandoEjercicios(true);
       setPantalla("biblioteca");
 
       try {
@@ -243,27 +329,55 @@ export default function App() {
       )}
 
       {pantalla === "entrenamientos" ? (
+        cargandoSesiones ? (
+          <p className="m-3" role="status">Cargando sesiones…</p>
+        ) : errorSesiones ? (
+          <div className="alert alert-danger m-3" role="alert">
+            <p>No se pudieron cargar las sesiones. {errorSesiones}</p>
+            <button type="button" className="btn btn-outline-danger"
+              onClick={() => setIntentoSesiones((n) => n + 1)}>
+              Reintentar
+            </button>
+          </div>
+        ) : (
         <Entrenamientos
+          onGuardarSesion={persistirSesion}
           tema={tema}
           entrenamientos={entrenamientos}
           ejerciciosBiblioteca={ejercicios}
           onCrearEntrenamiento={(nuevo) => {
             setEntrenamientos((anteriores) => [
               ...anteriores,
-              nuevo,
+              { ...nuevo, idServidor: null, pendiente: true },
             ]);
           }}
           onActualizarEntrenamiento={(id, actualizar) => {
             setEntrenamientos((anteriores) =>
               anteriores.map((entrenamiento) =>
                 entrenamiento.id === id
-                  ? actualizar(entrenamiento)
+                  ? { ...actualizar(entrenamiento), pendiente: true }
                   : entrenamiento
               )
             );
           }}
           onCambiosPendientes={setHayCambiosPendientes}
         />
+        )
+      ) : cargandoEjercicios ? (
+        <p className="m-3" role="status">
+          Cargando tus ejercicios…
+        </p>
+      ) : errorEjercicios ? (
+        <div className="alert alert-danger m-3" role="alert">
+          <p>{errorEjercicios}</p>
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            onClick={() => setIntentoEjercicios((actual) => actual + 1)}
+          >
+            Reintentar
+          </button>
+        </div>
       ) : (
         <BibliotecaEjercicios
           tema={tema}

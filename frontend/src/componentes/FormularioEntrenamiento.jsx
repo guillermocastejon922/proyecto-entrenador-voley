@@ -3,15 +3,17 @@ import { confirmarDescarte } from "../servicios/alertas";
 import useCambiosSinGuardar from "../hooks/useCambiosSinGuardar";
 
 export default function FormularioEntrenamiento({
+    propuesta = null,
     onGuardar,
     onCancelar,
     onCambiosPendientes,
 }) {
-    const [titulo, setTitulo] = useState("");
+    const [titulo, setTitulo] = useState(propuesta?.titulo ?? "");
     const [fecha, setFecha] = useState("");
-    const [objetivos, setObjetivos] = useState("");
+    const [objetivos, setObjetivos] = useState(propuesta?.objetivos ?? "");
+    const [ejercicios, setEjercicios] = useState(propuesta?.ejercicios ?? []);
     const [error, setError] = useState("");
-    const hayCambios = Boolean(titulo || fecha || objetivos);
+    const hayCambios = Boolean(propuesta || titulo || fecha || objetivos);
     useCambiosSinGuardar(hayCambios, onCambiosPendientes);
 
     function guardar(evento) {
@@ -28,7 +30,7 @@ export default function FormularioEntrenamiento({
             titulo: titulo.trim(),
             fecha,
             objetivos: objetivos.trim(),
-            ejercicios: [],
+            ejercicios,
         });
     }
 
@@ -47,7 +49,7 @@ export default function FormularioEntrenamiento({
         <form onSubmit={guardar}>
             <div className="bv-fila">
                 <h2 id="titulo-formulario-entrenamiento">
-                    Nuevo entrenamiento
+                    {propuesta ? "Revisa la propuesta de IA" : "Nuevo entrenamiento"}
                 </h2>
             </div>
 
@@ -107,9 +109,38 @@ export default function FormularioEntrenamiento({
             </div>
 
             <p id="sesion-ayuda" className="bv-secundario">
-                Describe qué quieres trabajar con el equipo. Después
-                incorporaremos los ejercicios y calcularemos la duración.
+                Elige una fecha. En el borrador podrás ajustar minutos, cambiar el orden
+                y añadir ejercicios de tu biblioteca.
             </p>
+
+            {propuesta && (
+                <section aria-label="Ejercicios propuestos">
+                    <h3 className="h5">
+                        {ejercicios.length} ejercicios · {ejercicios.reduce(
+                            (total, e) => total + (Number(e.duracionMinutos) || 0), 0
+                        )} min
+                    </h3>
+                    <p className="bv-secundario">
+                        Estos ejercicios no se añadirán a tu biblioteca.
+                    </p>
+                    {ejercicios.map((e) => (
+                        <article key={e.id} className="bv-panel mb-3">
+                            <h4 className="h6">{e.titulo} · {e.duracionMinutos} min</h4>
+                            <p>{e.descripcion}</p>
+                            <button
+                                type="button"
+                                className="bv-boton secundario"
+                                aria-label={`Quitar ${e.titulo}`}
+                                onClick={() => setEjercicios((lista) =>
+                                    lista.filter((item) => item.id !== e.id)
+                                )}
+                            >
+                                Quitar
+                            </button>
+                        </article>
+                    ))}
+                </section>
+            )}
 
             <div className="bv-acciones justify-content-end mt-4">
                 <button

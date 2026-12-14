@@ -24,6 +24,7 @@ async function peticion(ruta, opciones = {}) {
     }
 
     if (!respuesta.ok) {
+        if (respuesta.status === 403) csrf = null;
         const error = new Error(
             datos?.mensaje || "No se ha podido completar la operación."
         );

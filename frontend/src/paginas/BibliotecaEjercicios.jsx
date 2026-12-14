@@ -1,3 +1,4 @@
+import ArchivosBiblioteca from "../componentes/ArchivosBiblioteca";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tipos, objetivos } from "../datos/catalogos";
 import { listarMateriales } from "../servicios/materiales";
@@ -383,6 +384,10 @@ export default function BibliotecaEjercicios({
                         + Nuevo ejercicio
                     </button>
                 </header>
+
+                {!mostrarFormulario && !mostrarSelector && (
+                    <ArchivosBiblioteca total={ejercicios.length} setEjercicios={setEjercicios} />
+                )}
 
                 {cargandoMateriales && (
                     <p className="bv-aviso" role="status">Cargando materiales…</p>

@@ -12,6 +12,7 @@ function normalizar(texto) {
 export default function SelectorEjercicios({
     ejercicios = [],
     onAnadir,
+    sustituyendo,
     onCerrar,
 }) {
     const [busqueda, setBusqueda] = useState("");
@@ -36,6 +37,11 @@ export default function SelectorEjercicios({
 
         // Evitar pulsaciones repetidas.
         if (temporizadores.current.has(id)) return;
+        if (sustituyendo) {
+            onAnadir(ejercicio);
+            avisarExito("Ejercicio sustituido en la sesión.");
+            return;
+        }
 
         onAnadir(ejercicio);
 
@@ -68,7 +74,7 @@ export default function SelectorEjercicios({
         >
             <div className="bv-fila">
                 <h2 id="titulo-selector-ejercicios">
-                    Añadir desde la biblioteca
+                    {sustituyendo ? `Sustituir «${sustituyendo}»` : "Añadir desde la biblioteca"}
                 </h2>
 
                 <button
@@ -134,13 +140,13 @@ export default function SelectorEjercicios({
                                 aria-label={
                                     bloqueados.includes(ejercicio.id)
                                         ? `${ejercicio.titulo} añadido`
-                                        : `Añadir ${ejercicio.titulo}`
+                                        : `${sustituyendo ? "Usar" : "Añadir"} ${ejercicio.titulo}`
                                 }
                                 onClick={() => anadirEjercicio(ejercicio)}
                             >
                                 {bloqueados.includes(ejercicio.id)
                                     ? "Añadido ✓"
-                                    : "Añadir"}
+                                    : sustituyendo ? "Usar este" : "Añadir"}
                             </button>
                         </li>
                     ))}

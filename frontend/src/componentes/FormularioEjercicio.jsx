@@ -12,6 +12,7 @@ function enteroPositivo(valor) {
 
 export default function FormularioEjercicio({
     ejercicioInicial,
+    esEdicion = false,
     materiales,
     onGuardar,
     guardando,
@@ -222,7 +223,7 @@ export default function FormularioEjercicio({
                 <div>
                     <p className="bv-antetitulo">DISEÑA TU EJERCICIO</p>
                     <h2 id="titulo-formulario">
-                        {ejercicioInicial ? "Editar ejercicio" : "Nuevo ejercicio"}
+                        {esEdicion ? "Editar ejercicio" : "Nuevo ejercicio"}
                     </h2>
                 </div>
                 <button type="button" className="bv-boton secundario" onClick={intentarCancelar}>
@@ -384,7 +385,7 @@ export default function FormularioEjercicio({
                     <button type="submit" className="bv-boton" disabled={guardando}>
                         {guardando
                             ? "Guardando…"
-                            : ejercicioInicial ? "Guardar cambios" : "Crear ejercicio"}
+                            : esEdicion ? "Guardar cambios" : "Crear ejercicio"}
                     </button>
 
                     <button

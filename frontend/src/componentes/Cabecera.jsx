@@ -47,7 +47,7 @@ export default function Cabecera({
                     <span className="vc-saludo vc-saludo-tablet">
                         Hola, <strong>{nombre}</strong>
                     </span>
-                    <BotonTema tema={tema} onCambiarTema={onCambiarTema} />
+                    <BotonTema tema={tema} onCambiarTema={onCambiarTema} onAbrir={() => setMenuAbierto(false)} />
 
                     <button
                         ref={botonMenu}

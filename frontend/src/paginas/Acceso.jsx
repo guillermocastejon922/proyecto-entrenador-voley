@@ -1,23 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./Acceso.css";
 import BotonTema from "../componentes/BotonTema";
 import Marca from "../componentes/Marca";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function obtenerTemaInicial() {
-    try {
-        const guardado = localStorage.getItem("voley-tema");
-
-        if (guardado === "claro" || guardado === "oscuro") {
-            return guardado;
-        }
-    } catch {
-        // La página funciona aunque el navegador bloquee el almacenamiento.
-    }
-
-    return "claro";
-}
 
 function Icono({ tipo, ...props }) {
     return (
@@ -112,11 +98,12 @@ function CampoContrasena({
 }
 
 export default function Acceso({
+    tema,
+    onCambiarTema,
     onLogin,
     onRegister,
     onRecuperar,
 }) {
-    const [tema, setTema] = useState(obtenerTemaInicial);
     const [registro, setRegistro] = useState(false);
 
     const [nombre, setNombre] = useState("");
@@ -127,14 +114,6 @@ export default function Acceso({
 
     const [enviando, setEnviando] = useState(false);
     const [mensaje, setMensaje] = useState(null);
-
-    useEffect(() => {
-        try {
-            localStorage.setItem("voley-tema", tema);
-        } catch {
-            // El cambio de tema sigue funcionando durante esta visita.
-        }
-    }, [tema]);
 
     const correoLimpio = correo.trim();
     const correoValido = CORREO_VALIDO.test(correoLimpio);
@@ -292,16 +271,17 @@ export default function Acceso({
 
                 <BotonTema
                     tema={tema}
-                    onCambiarTema={() =>
-                        setTema((actual) =>
-                            actual === "claro" ? "oscuro" : "claro"
-                        )
-                    }
+                    onCambiarTema={onCambiarTema}
                     className="acceso-tema"
                 />
             </header>
 
             <main className="acceso-contenido">
+                {tema === "encinas" && (
+                    <div className="encinas-portada" aria-hidden="true">
+                        <span>Encinas</span><span>Volley</span>
+                    </div>
+                )}
                 <section
                     className="acceso-tarjeta"
                     aria-labelledby="acceso-titulo"

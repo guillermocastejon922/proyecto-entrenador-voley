@@ -257,6 +257,9 @@ public class IAService {
 
         Map<String, Object> peticion = Map.of(
                 "model", MODELO,
+                "temperature", 0.2,
+                "reasoning_effort", "low",
+                "max_completion_tokens", 8192,
                 "messages", List.of(
                         Map.of(
                                 "role", "system",
